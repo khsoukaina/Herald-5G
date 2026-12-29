@@ -1,183 +1,119 @@
-# QoE-Safe Pricing of Quality on Demand at the 5G NEF
+# HERALD: network-exposure notice for remote-driven shuttles over 5G
 
-Code, data and scripts for the paper *"QoE-Safe Pricing of Quality on Demand at the 5G Network Exposure Function"*.
+HERALD makes a remotely driven shuttle slow down where the network is likely to degrade, and only there. It combines the alerts a 5G core can expose (NEF monitoring events, NWDAF analytics, a QoS monitor at the UPF) with a speed law that spreads a risk budget along the line. On real Berlin V2X traces replayed through a free5GC core, with a lap 7.7 % longer, the shuttle enters 19.1 % of degradations too fast, against 71.3 % with the standard NEF alert.
 
-The repository contains:
+> Research code for a paper in preparation (IEEE VTC 2027). Results may change until publication.
 
-- a **3GPP-conformant Network Exposure Function (NEF)** that prices Quality-on-Demand (QoD) requests
-  (`AsSessionWithQoS`, TS 29.122) and enforces them through a real 5G core (Open5GS);
-- the **pricing mechanism**: Stackelberg leader (NEF) and Nash followers (AFs), externality-aware
-  welfare, conformal minimum safe price, marginal-gain gating and QoE-safe selection;
-- the **simulation experiments** (conformal coverage, exact 3-D Pareto front with the Choco solver);
-- the **testbed experiments** (load regimes, unforecast surge, decision latency, 3GPP conformance);
-- the scripts that regenerate every figure and table of the paper.
+## What is real and what is emulated
 
----
+| Component | Status | Detail |
+| --- | --- | --- |
+| 5G SA core (NRF, AMF, SMF, UPF, PCF, UDM, UDR, AUSF, NSSF, CHF, NEF) | real | free5GC v4.3.1 (NEF v1.2.7, Monitoring Event API) |
+| gNB, UE, GTP-U tunnel | real, no radio | UERANSIM; gtp5g kernel user plane |
+| Radio | trace-driven | real RTT, uplink rate and radio KPIs from Berlin V2X, replayed second by second |
+| Degradations | injected | tc/netem on GTP-U (UDP 2152), both directions; N2, PFCP and SBI untouched |
+| AF → NEF → UDM → AMF subscription | real, measured | `subscription_setup.csv` (12.7 ms median) |
+| Native LOSS_OF_CONNECTIVITY event | real, tested | free5GC accepts the subscription but never emits the event (`native_check.csv`) |
+| QoS monitor | emulated | ICMP probes every 20 ms from the UPF network namespace to the UE, through the real tunnel |
+| Delivery of monitor alerts to the AF | real NEF | posted on the NEF callback interface; NEF processing and delivery are real NEF code |
+| NWDAF | Python (absent from free5GC) | registered in the real NRF, QOS_SUSTAINABILITY analytics (TS 29.520), model from script 22; every deviation from 3GPP is listed in `tab_3gpp.tex` |
+| Shuttles | simulated | SUMO + TraCI, 4 shuttles |
 
-## 1. What is real and what is emulated
-
-| Component | Status | Details |
-|---|---|---|
-| 5G core | **real** | Open5GS ≥ 2.7.2: NRF, SCP, AUSF, UDM, UDR, PCF, BSF, NSSF, SMF, AMF, UPF |
-| gNB and UEs | **real (software)** | UERANSIM v3.2.6: 64 registered UEs, one PDU session each |
-| NEF | **real (this work)** | Northbound `AsSessionWithQoS` (TS 29.122); southbound NRF registration, BSF discovery `pcfBindings` (TS 29.521), `Npcf_PolicyAuthorization` Create/Update/Delete (TS 29.514) |
-| QoS chain | **real** | NEF → BSF → PCF → SMF (policy update) → UPF (PFCP Session Modification with Create QER), visible in the pcap capture |
-| Traffic | **real** | voice, gaming, adaptive video and web, from each UE to the DN server through gNB → N3 → UPF → N6 |
-| Radio scheduler | **emulated** | neither UERANSIM nor the Open5GS UPF enforces a guaranteed bit rate: an HTB bottleneck on `ogstun` (capacity R_tb) enforces the granted GBRs, and best effort gets the rest |
-| QoE | **measured → MOS** | E-model (ITU-T G.107) for voice, P.1203 mode 0 for video if installed, IQX for gaming, logarithmic model for web |
-| AF demand | **model** | each AF computes its Nash-equilibrium share, then sends real requests to the NEF |
-| Scale | **reduced** | the testbed is a 1/k sample of the cell with rates scaled by s; load ratios L/R, hence congestion and prices, are those of the model (R_tb = 56.25 Mbit/s at scale 1/20) |
-
----
-
-## 2. Repository structure
+## Repository layout
 
 ```
-config/lab.yaml               single configuration file (scale, core, NEF, QoS profiles, traffic, scenario)
-labcommon.py                  configuration loader and access to the pricing model
-vendor/nef_pricing/           pricing model and mechanism (equilibrium, conformal, QoE-safe, Kelly, Pareto)
-pricing/precompute_prices.py  posted prices of every policy for every slot -> results/prices/prices.json
-nef/                          the NEF: app.py (API), sbi.py (HTTP/2 to the core), mapping.py (TS 29.122 -> TS 29.514),
-                              admission.py, enforcer.py (HTB), pricing.py (price-table lookup)
-traffic/                      DN servers, UE-side traffic generators, measurement -> MOS
-scenario/                     run_scenario.py (hourly scenario, any load regime), externality measurement and fit
-latency/load_test.py          decision latency under load, with and without the core
-conformance/                  3GPP OpenAPI specifications, active tests, validation, pcap evidence
-sim/                          simulation experiments (conformal coverage, Pareto front, QoE analysis)
-analysis/make_figures.py      testbed figures and tables
-provision/                    subscriber and PCC-rule provisioning of the core
-docker/                       docker compose: mongo, core, ue
-tests/                        unit tests (simulated core, synthetic data)
-lab.sh                        all testbed commands
+config/       herald.yaml (defaults), demo.yaml; berlin.yaml and donext.yaml are written by the converters
+herald/       library: configuration, traces, predictor, speed law, monitor, simulator
+bench/        free5GC testbed, scripts 00 to 15 (needs root, Docker and the gtp5g kernel module)
+2x_*.py       traces and predictor: 21 prepare traces, 22 train and select the model,
+              23-24 Berlin V2X, 25-28 DoNext and robustness checks
+3x_*.py       notice samples per alert path (30), speed tables (31)
+4x_*.py       SUMO line (40), closed loop (41), sweep (42)
+6x_*.py       evaluation: 62 equal lap time, 63 scenarios, 64 trajectories, 67 monitor,
+              68 uncertainty, 69 NWDAF replica check
+8x_*.py       paper outputs: 80 figures, 81 3GPP table, 83 paired ablation, 84 final folder
+run_*.sh      pipelines (see below)
+results/      tables, figures and per-run JSON files
 ```
 
----
+`data/` is not versioned: raw traces, derived traces and testbed captures stay on the local machine.
 
-## 3. Requirements
+## Requirements
 
-- Linux (Ubuntu 22.04 or 24.04), Docker with the compose plugin
-- 4 CPU cores and 8 GB RAM at least
-- kernel module `sctp` (NGAP between gNB and AMF)
-- Internet access to build the images (Open5GS PPA, UERANSIM, pip, 3GPP specifications on GitHub)
-- for the Pareto experiment only: `pip3 install pychoco plotly` inside the core container
+- Ubuntu 22.04 or 24.04, Python 3.10 or later.
+- Python packages in `requirements.txt`, SUMO included (installed with pip).
+- For the testbed only: Docker Engine with `docker compose`, sudo, the gtp5g kernel module (`bench/00_host_setup.sh`) and free5gc-compose.
 
----
-
-## 4. Quick start
+## Quick start, without the testbed
 
 ```bash
-sudo modprobe sctp
-./lab.sh build          # ~15 min the first time
-./lab.sh up
-sleep 60
-./lab.sh status         # expected: 11 NFs up, NEF answers, 64 PDU sessions, UE -> DN ping OK
-./lab.sh check          # expected: 64/64 healthy UEs
-./lab.sh test           # unit tests, simulated core, no traffic
+git clone -b main https://github.com/khsoukaina/Herald-5G.git && cd Herald-5G
+./00_setup.sh                                   # Python virtual environment and SUMO
+source .venv/bin/activate && source .env
+./run_smoke_test.sh                             # synthetic trace, fallback delays, down to the figures
 ```
 
-If `status` reports 0 PDU sessions after a previous run, restart the stack:
-`./lab.sh down && ./lab.sh up`, wait about 90 s, then run `./lab.sh status && ./lab.sh check` again.
+The smoke test takes a few minutes and only checks that everything installs and runs.
 
-Files written by the containers belong to root: run `sudo chown -R $USER results` if needed.
+## Full pipeline on Berlin V2X
 
----
+1. Put the Berlin V2X files in `data/berlin/raw/`.
+2. `./run_berlin.sh` runs the whole chain: conversion, five predictor models, replay on free5GC with the NWDAF, SUMO analysis, and a check at each step.
+3. `./run_final.sh` runs the final evaluation: replay, equal-lap-time comparison, scenarios, monitor, uncertainty, figures. `FROM=sumo ./run_final.sh` skips the testbed replay.
+4. `./run_ablation.sh` runs the ablations (HERALD without AI, uniform risk budget).
+5. `./run_final_results.sh` regenerates every table and figure of the paper from existing results, with no simulation. It writes `results/berlin/paper_final/` (figures, LaTeX tables, `key_numbers.md`, `MANIFEST.md`).
 
-## 5. Reproducing the paper
+The testbed steps need root. Everything else (predictor, SUMO, figures) runs as a normal user.
 
-Run the steps in this order. Durations are indicative.
+## DoNext (5G NSA) check
 
-| Step | Command | Output | Paper |
-|---|---|---|---|
-| Prices of every policy (10–40 min) | `./lab.sh precompute` | `results/prices/prices.json` | Sec. IV |
-| 3GPP conformance (2 min) | `./lab.sh conformance` | `results/conformance/report.md`, `core_evidence.md`, `core_signalling.pcap` | Sec. V |
-| Decision latency (6 min) | `./lab.sh latency --rates 5 10 20 50 100 --duration 30` then `./lab.sh figures --latency` | `figT1_latency`, `tableT_latency.md` | Sec. VI |
-| Externality calibration (45 min) | `./lab.sh externality --levels 0.5 0.7 0.85 1.0 1.15 --shares 0.25 0.5 --repeats 2` then `./lab.sh figures --externality` | `figT5_externality`, `results/calibration_testbed.json` | Sec. V |
-| Load regimes on the real core (4–5 h) | see below | `figT6_regimes_*`, `tableT_regimes_*.md` | Sec. VI |
-| Conformal coverage (simulation) | see below | `figC1_coverage`, `figC2_cost_of_safety`, `figC3_surge_timeline`, `tableC_coverage.md` | Sec. VI |
-| Exact 3-D Pareto front (simulation) | see below | `figP3_pareto3d_choco`, `figP3a_pareto3d`, `.html` | Sec. VI |
-
-### Load regimes and unforecast surge (testbed)
+DoNext measures latency only every 16 s (median), too coarse to time a degradation onset against a 3.8 s notice requirement. It is therefore used only to test, out of sample, the premise of the risk map:
 
 ```bash
-./lab.sh scenario --policies no_nef safe_strict safe_gated quantile congestion_noext flat_rev revenue_max \
-                  --rationing random --seeds 1 2 3 --tag hours_random
-./lab.sh scenario --policies no_nef safe_strict safe_gated \
-                  --rationing random --demand-mult 1.3 --seeds 4 5 6 --tag surge
-./lab.sh figures --run results/testbed/hours_random results/testbed/surge
+python 25_donext.py inspect && python 25_donext.py convert --force-config --exclude-servers 129.217.211.34
+python 26_donext_coverage.py        # how often latency is measured, per pass
+python 27_risk_map_check.py         # risk map learned on old passes, judged on recent ones (Berlin and DoNext)
 ```
 
-`no_nef` must always be in the list: it is the paired reference (same sessions, same UEs, same demand).
-`--demand-mult 1.3` multiplies the realised demand while the NEF still prices on its forecast, which emulates an unforecast surge.
+## Key results (Berlin V2X)
 
-### Simulation experiments (inside the core container)
+Share of degradations entered faster than the fallback speed, with the lap-time overhead against the standard NEF in brackets (5 seeds per setting, 270 simulations):
+
+| Lap-time budget | Standard NEF | Latency rule | NEF + AI | HERALD |
+| --- | --- | --- | --- | --- |
+| +10 % | 71.3 % | 45.3 % (+8.7 %) | 62.0 % (−1.3 %) | **19.1 %** (+7.7 %, ρ = 4) |
+| +25 % | 71.3 % | 45.3 % (+8.7 %) | 62.0 % (−1.3 %) | **10.7 %** (+21.2 %) |
+| +50 % | 71.3 % | 45.3 % (+8.7 %) | 62.0 % (−1.3 %) | **1.7 %** (+47.2 %) |
+
+- **Where the gain comes from** (paired by seed, ρ = 4): the risk map and its per-segment allocation remove 49.0 points [−65.1, −33.0]. The NWDAF alerts add 3.2 points [−4.9, −1.5], p = 0.006, with no lap-time cost.
+- **Out of sample**: 46 % (Berlin, LTE) and 45 % (DoNext, 5G NSA) of test degradations fall in the riskiest 20 % of the line, against 20 % by chance.
+- **Monitor**: the CUSUM detects an injected slowdown of the alert chain in 5 runs out of 5, within 50 to 80 s, with no false alarm in 5 runs out of 5.
+
+## Limitations
+
+- The closed-loop results use LTE traces (Berlin V2X). The 5G NSA data (DoNext) only supports the out-of-sample risk-map check.
+- The NWDAF warns 12.7 % of degradations at least 3.8 s ahead on the test passes. With that quality the optimal speed plan is all-or-nothing and promises no notice. Figure 8 shows that promises start to pay off between 13 and 20 %.
+- Shuttle and requirement parameters are illustrative: v_max 7 m/s, fallback 2 m/s, RTT 100 ms, uplink 8 Mbit/s (one camera).
+- The radio is replayed from traces, not transmitted over the air.
+
+## Backing up to GitHub
 
 ```bash
-docker compose -f docker/docker-compose.yml exec core bash
-cd /lab
-python3 sim/exp_conformal_coverage.py              # add --quick for a smoke test (< 1 min)
-pip3 install pychoco plotly                        # once
-python3 sim/exp_pareto3d_choco.py                  # add --quick for a smoke test
+./sauver.sh "what changed"          # commit, pull --rebase, push
+git pull --rebase origin main        # get work done on another machine
 ```
 
-Both scripts accept `--replot` (coverage) or `--plot-only` (Pareto) to redraw the figures from the cached results in seconds. To use the model calibrated on the testbed, prefix the commands with `NEF_LAB_CALIBRATION=results/calibration_testbed.json`.
+## Data and citation
 
----
+- **Berlin V2X**: R. Hernangómez et al., "Berlin V2X: A Machine Learning Dataset from Multiple Vehicles and Radio Access Technologies," IEEE VTC2023-Spring. Data on IEEE DataPort, DOI [10.21227/8cj7-q373](https://doi.org/10.21227/8cj7-q373).
+- **DoNext**: H. Schippers, M. Geis, S. Böcker and C. Wietfeld, "DoNext: An Open-Access Measurement Dataset for Machine Learning-Driven 5G Mobile Network Analysis," IEEE Transactions on Machine Learning in Communications and Networking, vol. 3, pp. 585–604, 2025, DOI [10.1109/TMLCN.2025.3564239](https://doi.org/10.1109/TMLCN.2025.3564239). Data: DOI [10.17877/TUDODATA-2026-T6MYPO](https://doi.org/10.17877/TUDODATA-2026-T6MYPO), CC BY 4.0.
 
-## 6. Policies compared
+The HERALD paper's citation will be added after publication.
 
-| Key | Description |
-|---|---|
-| `no_nef` | no exposure (paired reference) |
-| `safe_mean` | QoE-safe rule on the mean MOS only, minimum safe price from conformal prediction |
-| `safe_strict` | **proposed**: mean MOS and 5th-percentile MOS no lower than without NEF, minimum safe price from conformal prediction |
-| `safe_gated` | **proposed**: `safe_strict` posted only to the classes that pass the marginal-gain test; the other classes are closed |
-| `quantile` | clearing price at the conformal quantile of demand, P(overload) ≤ ε |
-| `congestion_noext` | congestion pricing that ignores the best-effort externality |
-| `flat_rev` | fixed commercial price over the day (profit-maximising) |
-| `revenue_max` | revenue-maximising price per slot |
+## Licence and contact
 
-Admission rules when demand exceeds capacity: `random` (excess requests rejected at random), `priority` (sensitivity per unit of resource) and `qoe_gain` (marginal QoE gain of the class per unit of resource).
+No licence has been chosen yet: all rights reserved until then. free5GC, UERANSIM and SUMO keep their own licences and are not redistributed here.
 
----
+Soukaina Khalil, Luxembourg Institute of Science and Technology (LIST).
 
-## 7. Mechanism in brief
-
-For each slot, offline:
-
-1. **Response surfaces**: AF equilibrium for every price and demand scale on a grid.
-2. **Minimum safe price**: clearing price at the conformal quantile of past demand, so that P(overload) ≤ ε without any assumption on the demand law (`vendor/nef_pricing/conformal.py`).
-3. **Marginal-gain gating**: classes whose sale lowers the aggregate MOS at the forecast load are closed (`vendor/nef_pricing/qoe_safe.py`).
-4. **QoE-safe selection**: the price that maximises expected welfare subject to the mean and 5th-percentile MOS constraints; QoD is closed if no price qualifies.
-
-Online, for each `AsSessionWithQoS` request, the NEF reads the price table, checks admission and forwards the request through BSF → PCF → SMF → UPF. Pricing and admission take at most 0.21 ms.
-
-The full proofs of the results stated in the paper are in `docs/technical_report.pdf`.
-
----
-
-## 8. Troubleshooting
-
-| Symptom | Likely cause | Action |
-|---|---|---|
-| `0 PDU sessions` | AMF unreachable over SCTP, or stale core state | `sudo modprobe sctp`; `./lab.sh down && ./lab.sh up`; check `./lab.sh logs amf` and `./lab.sh logs gnb` |
-| UEs registered but ping to 10.60.0.1 fails | N3 address | check in `smf.log` that the announced UPF GTP-U address is 10.100.200.10 |
-| `503 SOUTHBOUND_FAILURE … bsf_discovery 404` | UE without a PDU session | use an IP listed by `./lab.sh status` |
-| `503 … pcf_create 403` | no PCC rule for the 5QI | add the rule in `provision/provision.py`, then `./lab.sh down && ./lab.sh up` |
-| identical video MOS everywhere | P.1203 not installed (fallback model) | install `itu-p1203` in the ue container |
-
----
-
-## 9. Citation
-
-```bibtex
-@inproceedings{qoesafe_nef,
-  title     = {{QoE}-Safe Pricing of Quality on Demand at the {5G} Network Exposure Function},
-  author    = {Anonymous},
-  booktitle = {Under review},
-  year      = {2026}
-}
-```
-
-## 10. Licence
-
-To be added.
+The previous French README is kept as `README.fr.md`.
