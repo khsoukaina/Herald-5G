@@ -1,0 +1,149 @@
+
+=================== 0. vérifications (config/berlin.yaml -> results/berlin) (0 min)
+   ρ de fonctionnement : 4
+   runs à temps de tour égal : 270 ; incomplets : aucun
+   contrôle du correctif ε = 1 : HERALD sans IA au plus grand ρ, tour +0.0 % (doit être proche de 0)
+
+=================== 1. ablation appariée par graine (83) (0 min)
+
+B6_herald_ia - B6r_herald_sans_ia  (AI on HERALD) : différence d'exposition en points, IC 95 % apparié sur les graines
+   ρ = 0.01    0.00 % vs   0.00 %  Δ  +0.00 [ +0.00 ;  +0.00]  p = 1  plus bas pour 0/5 graines  Δ tour  +0.3 %  Δ prévenues +20.3 pts
+   ρ = 0.02    0.00 % vs   0.00 %  Δ  +0.00 [ +0.00 ;  +0.00]  p = 1  plus bas pour 0/5 graines  Δ tour  +0.3 %  Δ prévenues +20.3 pts
+   ρ = 0.05    0.00 % vs   0.00 %  Δ  +0.00 [ +0.00 ;  +0.00]  p = 1  plus bas pour 0/5 graines  Δ tour  +0.3 %  Δ prévenues +20.3 pts
+   ρ = 0.1     0.00 % vs   0.00 %  Δ  +0.00 [ +0.00 ;  +0.00]  p = 1  plus bas pour 0/5 graines  Δ tour  +0.3 %  Δ prévenues +20.3 pts
+   ρ = 0.2     0.16 % vs   0.27 %  Δ  -0.11 [ -0.40 ;  +0.19]  p = 0.374  plus bas pour 1/5 graines  Δ tour  +0.3 %  Δ prévenues +21.0 pts
+   ρ = 0.5     1.73 % vs   1.94 %  Δ  -0.21 [ -0.76 ;  +0.35]  p = 0.358  plus bas pour 3/5 graines  Δ tour  +0.2 %  Δ prévenues +22.8 pts
+   ρ = 1       3.92 % vs   4.34 %  Δ  -0.42 [ -1.18 ;  +0.33]  p = 0.195  plus bas pour 3/5 graines  Δ tour  +0.3 %  Δ prévenues +22.8 pts
+   ρ = 2       8.61 % vs   9.28 %  Δ  -0.67 [ -1.46 ;  +0.13]  p = 0.0798  plus bas pour 4/5 graines  Δ tour  +0.3 %  Δ prévenues +21.0 pts
+   ρ = 2.5    10.65 % vs  12.08 %  Δ  -1.43 [ -3.75 ;  +0.88]  p = 0.16  plus bas pour 4/5 graines  Δ tour  +0.4 %  Δ prévenues +19.2 pts
+   ρ = 3      12.29 % vs  14.48 %  Δ  -2.18 [ -3.39 ;  -0.98]  p = 0.00724  plus bas pour 5/5 graines  Δ tour  +0.2 %  Δ prévenues +22.6 pts
+   ρ = 4      19.09 % vs  22.31 %  Δ  -3.23 [ -4.91 ;  -1.54]  p = 0.00603  plus bas pour 5/5 graines  Δ tour  -0.2 %  Δ prévenues +22.4 pts  <- ρ de fonctionnement
+   ρ = 5      33.52 % vs  37.64 %  Δ  -4.12 [ -8.10 ;  -0.14]  p = 0.0454  plus bas pour 4/5 graines  Δ tour  -0.4 %  Δ prévenues +21.9 pts
+   ρ = 10     62.03 % vs  71.33 %  Δ  -9.30 [-18.03 ;  -0.58]  p = 0.0416  plus bas pour 4/5 graines  Δ tour  -1.3 %  Δ prévenues +22.8 pts
+   ρ = 20     62.03 % vs  71.33 %  Δ  -9.30 [-18.03 ;  -0.58]  p = 0.0416  plus bas pour 4/5 graines  Δ tour  -1.3 %  Δ prévenues +22.8 pts
+   ρ = 50     62.03 % vs  71.33 %  Δ  -9.30 [-18.03 ;  -0.58]  p = 0.0416  plus bas pour 4/5 graines  Δ tour  -1.3 %  Δ prévenues +22.8 pts
+
+B6r_herald_sans_ia - B0_full  (risk map, no AI) : différence d'exposition en points, IC 95 % apparié sur les graines
+   ρ = 0.01    0.00 % vs  71.33 %  Δ -71.33 [-90.06 ; -52.60]  p = 0.000453  plus bas pour 5/5 graines  Δ tour +69.3 %  Δ prévenues  +0.0 pts
+   ρ = 0.02    0.00 % vs  71.33 %  Δ -71.33 [-90.06 ; -52.60]  p = 0.000453  plus bas pour 5/5 graines  Δ tour +69.3 %  Δ prévenues  +0.0 pts
+   ρ = 0.05    0.00 % vs  71.33 %  Δ -71.33 [-90.06 ; -52.60]  p = 0.000453  plus bas pour 5/5 graines  Δ tour +69.3 %  Δ prévenues  +0.0 pts
+   ρ = 0.1     0.00 % vs  71.33 %  Δ -71.33 [-90.06 ; -52.60]  p = 0.000453  plus bas pour 5/5 graines  Δ tour +69.3 %  Δ prévenues  +0.0 pts
+   ρ = 0.2     0.27 % vs  71.33 %  Δ -71.06 [-89.70 ; -52.42]  p = 0.000451  plus bas pour 5/5 graines  Δ tour +56.1 %  Δ prévenues  +0.0 pts
+   ρ = 0.5     1.94 % vs  71.33 %  Δ -69.39 [-87.63 ; -51.16]  p = 0.000454  plus bas pour 5/5 graines  Δ tour +47.0 %  Δ prévenues  +0.0 pts
+   ρ = 1       4.34 % vs  71.33 %  Δ -66.99 [-86.99 ; -46.98]  p = 0.000744  plus bas pour 5/5 graines  Δ tour +36.5 %  Δ prévenues  +0.0 pts
+   ρ = 2       9.28 % vs  71.33 %  Δ -62.05 [-84.41 ; -39.69]  p = 0.00153  plus bas pour 5/5 graines  Δ tour +27.8 %  Δ prévenues  +0.0 pts
+   ρ = 2.5    12.08 % vs  71.33 %  Δ -59.25 [-81.39 ; -37.10]  p = 0.00175  plus bas pour 5/5 graines  Δ tour +20.8 %  Δ prévenues  +0.0 pts
+   ρ = 3      14.48 % vs  71.33 %  Δ -56.85 [-74.43 ; -39.28]  p = 0.000851  plus bas pour 5/5 graines  Δ tour +12.9 %  Δ prévenues  +0.0 pts
+   ρ = 4      22.31 % vs  71.33 %  Δ -49.02 [-65.07 ; -32.97]  p = 0.00106  plus bas pour 5/5 graines  Δ tour  +7.9 %  Δ prévenues  +0.0 pts  <- ρ de fonctionnement
+   ρ = 5      37.64 % vs  71.33 %  Δ -33.69 [-47.81 ; -19.57]  p = 0.00269  plus bas pour 5/5 graines  Δ tour  +4.7 %  Δ prévenues  +0.0 pts
+   ρ = 10     71.33 % vs  71.33 %  Δ  +0.00 [ +0.00 ;  +0.00]  p = 1  plus bas pour 0/5 graines  Δ tour  +0.0 %  Δ prévenues  +0.0 pts
+   ρ = 20     71.33 % vs  71.33 %  Δ  +0.00 [ +0.00 ;  +0.00]  p = 1  plus bas pour 0/5 graines  Δ tour  +0.0 %  Δ prévenues  +0.0 pts
+   ρ = 50     71.33 % vs  71.33 %  Δ  +0.00 [ +0.00 ;  +0.00]  p = 1  plus bas pour 0/5 graines  Δ tour  +0.0 %  Δ prévenues  +0.0 pts
+
+B6_herald_ia - B5_nef_ia  (speed law on AI) : différence d'exposition en points, IC 95 % apparié sur les graines
+   ρ = 0.01    0.00 % vs  62.03 %  Δ -62.03 [-73.95 ; -50.11]  p = 0.000133  plus bas pour 5/5 graines  Δ tour +70.9 %  Δ prévenues  -2.6 pts
+   ρ = 0.02    0.00 % vs  62.03 %  Δ -62.03 [-73.95 ; -50.11]  p = 0.000133  plus bas pour 5/5 graines  Δ tour +70.9 %  Δ prévenues  -2.6 pts
+   ρ = 0.05    0.00 % vs  62.03 %  Δ -62.03 [-73.95 ; -50.11]  p = 0.000133  plus bas pour 5/5 graines  Δ tour +70.9 %  Δ prévenues  -2.6 pts
+   ρ = 0.1     0.00 % vs  62.03 %  Δ -62.03 [-73.95 ; -50.11]  p = 0.000133  plus bas pour 5/5 graines  Δ tour +70.9 %  Δ prévenues  -2.6 pts
+   ρ = 0.2     0.16 % vs  62.03 %  Δ -61.87 [-73.70 ; -50.03]  p = 0.000131  plus bas pour 5/5 graines  Δ tour +57.8 %  Δ prévenues  -1.8 pts
+   ρ = 0.5     1.73 % vs  62.03 %  Δ -60.30 [-72.23 ; -48.37]  p = 0.00015  plus bas pour 5/5 graines  Δ tour +48.5 %  Δ prévenues  -0.0 pts
+   ρ = 1       3.92 % vs  62.03 %  Δ -58.11 [-70.92 ; -45.30]  p = 0.000229  plus bas pour 5/5 graines  Δ tour +38.1 %  Δ prévenues  +0.0 pts
+   ρ = 2       8.61 % vs  62.03 %  Δ -53.41 [-69.23 ; -37.59]  p = 0.000721  plus bas pour 5/5 graines  Δ tour +29.3 %  Δ prévenues  -1.9 pts
+   ρ = 2.5    10.65 % vs  62.03 %  Δ -51.38 [-65.52 ; -37.23]  p = 0.000544  plus bas pour 5/5 graines  Δ tour +22.5 %  Δ prévenues  -3.6 pts
+   ρ = 3      12.29 % vs  62.03 %  Δ -49.73 [-60.23 ; -39.24]  p = 0.000193  plus bas pour 5/5 graines  Δ tour +14.4 %  Δ prévenues  -0.2 pts
+   ρ = 4      19.09 % vs  62.03 %  Δ -42.94 [-50.52 ; -35.36]  p = 9.54e-05  plus bas pour 5/5 graines  Δ tour  +9.0 %  Δ prévenues  -0.4 pts  <- ρ de fonctionnement
+   ρ = 5      33.52 % vs  62.03 %  Δ -28.51 [-33.16 ; -23.86]  p = 6.98e-05  plus bas pour 5/5 graines  Δ tour  +5.5 %  Δ prévenues  -0.9 pts
+   ρ = 10     62.03 % vs  62.03 %  Δ  +0.00 [ +0.00 ;  +0.00]  p = 1  plus bas pour 0/5 graines  Δ tour  +0.0 %  Δ prévenues  +0.0 pts
+   ρ = 20     62.03 % vs  62.03 %  Δ  +0.00 [ +0.00 ;  +0.00]  p = 1  plus bas pour 0/5 graines  Δ tour  +0.0 %  Δ prévenues  +0.0 pts
+   ρ = 50     62.03 % vs  62.03 %  Δ  +0.00 [ +0.00 ;  +0.00]  p = 1  plus bas pour 0/5 graines  Δ tour  +0.0 %  Δ prévenues  +0.0 pts
+
+cohérence, B6 − B6r sur toutes les paires (ρ, graine) : IA meilleure dans 41/49 paires non nulles (26 égalités) ; indicatif, à citer : l'IC apparié au ρ de fonctionnement
+
+tableau : /home/su_khalil/herald-free5gc/results/berlin/tables/ablation_paired.csv
+LaTeX : /home/su_khalil/herald-free5gc/results/berlin/tables/paper/tab_ablation_paired.tex
+
+=================== 2. carte de risque hors échantillon, Berlin et DoNext (27) (0 min)
+
+carte de risque apprise sur les passages d'entraînement (anciens), jugée sur les passages de test (récents) ; IC 95 % par bootstrap des passages ; 20 % de ligne les plus risqués (hasard = 20 %)
+
+Berlin V2X (LTE) : 28 passages d'entraînement / 12 de test ; dégradations 183 / 55 ; 240 pour 100 km ; début connu à ±1 s ; T_c = 2545 s
+   AUC par visite de segment : 0.63 [0.45 ; 0.77]   (0,5 = aucune mémoire du lieu)
+   dégradations de test dans les 20 % de ligne les plus risqués : 46% [25% ; 62%]   (dans l'échantillon : 50%)
+   -> NON démontré hors échantillon (IC trop large ou effet absent)
+
+DoNext H-Bahn (5G NSA) : 114 passages d'entraînement / 49 de test ; dégradations 32 / 28 ; 39 pour 100 km ; début connu à ±6 s ; T_c = 451 s
+   AUC par visite de segment : 0.70 [0.58 ; 0.78]   (0,5 = aucune mémoire du lieu)
+   dégradations de test dans les 20 % de ligne les plus risqués : 45% [18% ; 63%]   (dans l'échantillon : 52%)
+   -> NON démontré hors échantillon (IC trop large ou effet absent)
+
+tableau : /home/su_khalil/herald-free5gc/results/cross/tab_riskmap.csv
+LaTeX : /home/su_khalil/herald-free5gc/results/cross/paper/tab_riskmap.tex
+
+=================== 3. qualité de l'IA nécessaire pour que les promesses de préavis servent (28) (0 min)
+IA au θ de fonctionnement 0.7 : 7 dégradations sur 55 annoncées ≥ 3.83 s à l'avance (12.7 %) ; préavis de remplacement tirés parmi ces 7 préavis réels
+
+ρ = 4 (budget de temps de tour +10 %) : HERALD avec IA comparé à HERALD sans IA, même ρ
+    12.7 % annoncées ≥ 3.8 s (IA actuelle)   gain de temps prévu   0.0 % (± 0.0)   ligne avec préavis promis   0.0 %
+    20.0 % annoncées ≥ 3.8 s                 gain de temps prévu   8.0 % (± 0.0)   ligne avec préavis promis  83.5 %
+    30.0 % annoncées ≥ 3.8 s                 gain de temps prévu  16.1 % (± 0.0)   ligne avec préavis promis  88.5 %
+    40.0 % annoncées ≥ 3.8 s                 gain de temps prévu  24.1 % (± 0.0)   ligne avec préavis promis  93.4 %
+    50.0 % annoncées ≥ 3.8 s                 gain de temps prévu  29.5 % (± 0.0)   ligne avec préavis promis  96.7 %
+    60.0 % annoncées ≥ 3.8 s                 gain de temps prévu  34.8 % (± 0.0)   ligne avec préavis promis 100.0 %
+    70.0 % annoncées ≥ 3.8 s                 gain de temps prévu  34.8 % (± 0.0)   ligne avec préavis promis 100.0 %
+    80.0 % annoncées ≥ 3.8 s                 gain de temps prévu  34.8 % (± 0.0)   ligne avec préavis promis 100.0 %
+    90.0 % annoncées ≥ 3.8 s                 gain de temps prévu  34.8 % (± 0.0)   ligne avec préavis promis 100.0 %
+   100.0 % annoncées ≥ 3.8 s                 gain de temps prévu  34.8 % (± 0.0)   ligne avec préavis promis 100.0 %
+   -> les promesses de préavis font gagner ≥ 1 % dès 20 % de dégradations bien annoncées
+
+ρ = 2.5 (budget de temps de tour +25 %) : HERALD avec IA comparé à HERALD sans IA, même ρ
+    12.7 % annoncées ≥ 3.8 s (IA actuelle)   gain de temps prévu   0.0 % (± 0.0)   ligne avec préavis promis   0.0 %
+    20.0 % annoncées ≥ 3.8 s                 gain de temps prévu   8.8 % (± 0.0)   ligne avec préavis promis  72.0 %
+    30.0 % annoncées ≥ 3.8 s                 gain de temps prévu  13.2 % (± 0.0)   ligne avec préavis promis  75.3 %
+    40.0 % annoncées ≥ 3.8 s                 gain de temps prévu  17.7 % (± 0.0)   ligne avec préavis promis  78.6 %
+    50.0 % annoncées ≥ 3.8 s                 gain de temps prévu  24.3 % (± 0.0)   ligne avec préavis promis  83.5 %
+    60.0 % annoncées ≥ 3.8 s                 gain de temps prévu  30.9 % (± 0.0)   ligne avec préavis promis  88.5 %
+    70.0 % annoncées ≥ 3.8 s                 gain de temps prévu  41.9 % (± 0.0)   ligne avec préavis promis  96.7 %
+    80.0 % annoncées ≥ 3.8 s                 gain de temps prévu  46.3 % (± 0.0)   ligne avec préavis promis 100.0 %
+    90.0 % annoncées ≥ 3.8 s                 gain de temps prévu  46.3 % (± 0.0)   ligne avec préavis promis 100.0 %
+   100.0 % annoncées ≥ 3.8 s                 gain de temps prévu  46.3 % (± 0.0)   ligne avec préavis promis 100.0 %
+   -> les promesses de préavis font gagner ≥ 1 % dès 20 % de dégradations bien annoncées
+
+ρ = 0.5 (budget de temps de tour +50 %) : HERALD avec IA comparé à HERALD sans IA, même ρ
+    12.7 % annoncées ≥ 3.8 s (IA actuelle)   gain de temps prévu   0.0 % (± 0.0)   ligne avec préavis promis   0.0 %
+    20.0 % annoncées ≥ 3.8 s                 gain de temps prévu   3.4 % (± 0.0)   ligne avec préavis promis  47.4 %
+    30.0 % annoncées ≥ 3.8 s                 gain de temps prévu   3.4 % (± 0.0)   ligne avec préavis promis  47.4 %
+    40.0 % annoncées ≥ 3.8 s                 gain de temps prévu   6.9 % (± 0.0)   ligne avec préavis promis  50.6 %
+    50.0 % annoncées ≥ 3.8 s                 gain de temps prévu   8.6 % (± 0.0)   ligne avec préavis promis  52.3 %
+    60.0 % annoncées ≥ 3.8 s                 gain de temps prévu   8.6 % (± 0.0)   ligne avec préavis promis  52.3 %
+    70.0 % annoncées ≥ 3.8 s                 gain de temps prévu  12.0 % (± 0.0)   ligne avec préavis promis  55.6 %
+    80.0 % annoncées ≥ 3.8 s                 gain de temps prévu  22.3 % (± 0.0)   ligne avec préavis promis  65.5 %
+    90.0 % annoncées ≥ 3.8 s                 gain de temps prévu  39.4 % (± 0.0)   ligne avec préavis promis  81.9 %
+   100.0 % annoncées ≥ 3.8 s                 gain de temps prévu  58.3 % (± 0.0)   ligne avec préavis promis 100.0 %
+   -> les promesses de préavis font gagner ≥ 1 % dès 20 % de dégradations bien annoncées
+  fig8_notice_sensitivity.pdf / .png
+
+tableau : /home/su_khalil/herald-free5gc/results/berlin/tables/notice_sensitivity.csv
+
+=================== 4. tableau de conformité 3GPP (81) (0 min)
+/home/su_khalil/herald-free5gc/results/berlin/tables/paper/tab_3gpp.tex (+ .md)
+
+=================== 5. figures et tableaux du papier (80) (0 min)
+figures du papier -> /home/su_khalil/herald-free5gc/results/berlin/figures/paper
+  fig1_notice_cdf.pdf / .png
+  fig2_chain_latency.pdf / .png
+  fig3_predictor.pdf / .png
+  fig4_scenarios.pdf / .png
+  fig5_iso.pdf / .png
+  fig6_spacetime.pdf / .png
+  tab_robustness.tex
+  fig7_ablation.pdf / .png
+  tab_ablation.tex
+tableaux LaTeX -> /home/su_khalil/herald-free5gc/results/berlin/tables/paper
+
+=================== 6. dossier final (84) (0 min)
+dossier final : /home/su_khalil/herald-free5gc/results/berlin/paper_final
+   16 fichiers de figures, 8 tableaux LaTeX ; 0 figure(s) ou tableau(x) attendus absents ; 0 sortie(s) introuvable(s)
+   chiffres clés : /home/su_khalil/herald-free5gc/results/berlin/paper_final/key_numbers.md
+   liste : /home/su_khalil/herald-free5gc/results/berlin/paper_final/MANIFEST.md
+
+=================== terminé : envoie-moi results/berlin/paper_final/key_numbers.md et MANIFEST.md (journal : results/berlin/run_final_results_20261228-113520.log) (0 min)

@@ -1,0 +1,7 @@
+# généré par 61_sensitivity.py : une seule valeur change
+extends: ../../berlin.yaml
+project:
+  data_dir: data/berlin/sens/horizon_20
+  results_dir: results/berlin/sens/horizon_20
+predictor:
+  horizon_s: 20

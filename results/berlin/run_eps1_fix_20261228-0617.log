@@ -1,0 +1,66 @@
+
+=================== 1. quelles tables de vitesse changent avec le correctif ? (ancien et nouveau calcul, tous les ρ) (0 min)
+   B6_herald_ia           table modifiée pour 0 ρ sur 15
+   B6r_herald_sans_ia     table modifiée pour 15 ρ sur 15 (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 2.5, 3, 4, 5, 10, 20, 50)
+   B6u_herald_uniforme    table modifiée pour 0 ρ sur 15
+   tables HERALD avec IA et sans IA identiques pour 15 ρ sur 15 (si oui : l'IA n'agit qu'en route, par ses alertes, pas sur la table)
+   à refaire : B6r_herald_sans_ia
+   B6r_herald_sans_ia : 75 run(s) supprimés
+
+=================== 2. HERALD inchangé : seules les ablations sont refaites (62 --reprendre) (0 min)
+réglables : ['B6_herald_ia', 'B6r_herald_sans_ia', 'B6u_herald_uniforme'] ; points fixes : ['B0_full', 'B1_prudent', 'B5_nef_ia'] ; B2 : [0.03, 0.05, 0.1, 0.2, 0.4, 0.8] ; politique HERALD jugée : B6_herald_ia ; options SUMO : --rewarn on --brake-margin 1
+reprise : 195 run(s) déjà faits gardés, 75 à lancer
+efficacité égale : 75 simulations (5 graine(s), ρ = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 2.5, 3.0, 4.0, 5.0, 10.0, 20.0, 50.0], latences = [0.03, 0.05, 0.1, 0.2, 0.4, 0.8])
+[10/75] ok {'policy': 'B6r_herald_sans_ia', 'seed': 1, 'rho': 3.0} 
+[20/75] ok {'policy': 'B6r_herald_sans_ia', 'seed': 2, 'rho': 0.2} 
+[30/75] ok {'policy': 'B6r_herald_sans_ia', 'seed': 2, 'rho': 50.0} 
+[40/75] ok {'policy': 'B6r_herald_sans_ia', 'seed': 3, 'rho': 3.0} 
+[50/75] ok {'policy': 'B6r_herald_sans_ia', 'seed': 4, 'rho': 0.2} 
+[60/75] ok {'policy': 'B6r_herald_sans_ia', 'seed': 4, 'rho': 50.0} 
+[70/75] ok {'policy': 'B6r_herald_sans_ia', 'seed': 5, 'rho': 3.0} 
+[75/75] ok {'policy': 'B6r_herald_sans_ia', 'seed': 5, 'rho': 50.0} 
+
+Temps de tour de référence (B0, pleine vitesse) : 727 s
+
+Budget : temps de tour ≤ B0 + 10 %  ->  conclusion TIENT
+   B0_full                            exposition  71.33 %  dangereuses  196.91 /100 km  tour   +0.0 %
+   B1_prudent        HORS BUDGET                  exposition   0.00 %  dangereuses    0.00 /100 km  tour +109.1 %
+   B2_latency        latence 0.1 s    exposition  45.31 %  dangereuses  125.35 /100 km  tour   +8.7 %
+   B5_nef_ia                          exposition  62.03 %  dangereuses  171.74 /100 km  tour   -1.3 %
+   B6_herald_ia      ρ = 4            exposition  19.09 %  dangereuses   53.63 /100 km  tour   +7.7 %
+   B6r_herald_sans_ia ρ = 4            exposition  22.31 %  dangereuses   62.84 /100 km  tour   +7.9 %
+   B6u_herald_uniforme ρ = 10           exposition  62.03 %  dangereuses  171.74 /100 km  tour   -1.3 %
+
+Budget : temps de tour ≤ B0 + 25 %  ->  conclusion TIENT
+   B0_full                            exposition  71.33 %  dangereuses  196.91 /100 km  tour   +0.0 %
+   B1_prudent        HORS BUDGET                  exposition   0.00 %  dangereuses    0.00 /100 km  tour +109.1 %
+   B2_latency        latence 0.1 s    exposition  45.31 %  dangereuses  125.35 /100 km  tour   +8.7 %
+   B5_nef_ia                          exposition  62.03 %  dangereuses  171.74 /100 km  tour   -1.3 %
+   B6_herald_ia      ρ = 2.5          exposition  10.65 %  dangereuses   31.26 /100 km  tour  +21.2 %
+   B6r_herald_sans_ia ρ = 2.5          exposition  12.08 %  dangereuses   35.70 /100 km  tour  +20.8 %
+   B6u_herald_uniforme ρ = 10           exposition  62.03 %  dangereuses  171.74 /100 km  tour   -1.3 %
+
+Budget : temps de tour ≤ B0 + 50 %  ->  conclusion TIENT
+   B0_full                            exposition  71.33 %  dangereuses  196.91 /100 km  tour   +0.0 %
+   B1_prudent        HORS BUDGET                  exposition   0.00 %  dangereuses    0.00 /100 km  tour +109.1 %
+   B2_latency        latence 0.1 s    exposition  45.31 %  dangereuses  125.35 /100 km  tour   +8.7 %
+   B5_nef_ia                          exposition  62.03 %  dangereuses  171.74 /100 km  tour   -1.3 %
+   B6_herald_ia      ρ = 0.5          exposition   1.73 %  dangereuses    4.94 /100 km  tour  +47.2 %
+   B6r_herald_sans_ia ρ = 0.5          exposition   1.94 %  dangereuses    5.59 /100 km  tour  +47.0 %
+   B6u_herald_uniforme ρ = 10           exposition  62.03 %  dangereuses  171.74 /100 km  tour   -1.3 %
+
+tableau : /home/su_khalil/herald-free5gc/results/berlin/tables/iso_efficiency.csv
+figure : /home/su_khalil/herald-free5gc/results/berlin/figures/fig_iso_frontier.png
+figures du papier -> /home/su_khalil/herald-free5gc/results/berlin/figures/paper
+  fig1_notice_cdf.pdf / .png
+  fig2_chain_latency.pdf / .png
+  fig3_predictor.pdf / .png
+  fig4_scenarios.pdf / .png
+  fig5_iso.pdf / .png
+  fig6_spacetime.pdf / .png
+  tab_robustness.tex
+  fig7_ablation.pdf / .png
+  tab_ablation.tex
+tableaux LaTeX -> /home/su_khalil/herald-free5gc/results/berlin/tables/paper
+
+=================== terminé : envoie la sortie (tableau « Budget : ... » de 62, avec les lignes B6r et B6u) (29 min)

@@ -1,0 +1,22 @@
+budget_pct,policy,configuration,in_budget,param,exposure_pct,unsafe_per_100km,lap_overhead_pct,false_slowdowns_per_km,conclusion_tient
+10,B0_full,"Standard NEF (reactive alert), full speed",True,,71.3306400895824,196.91228153742682,0.0,0.0,True
+10,B1_prudent,Always slow (v0 everywhere),False,,0.0,0.0,109.1429916930543,,True
+10,B2_latency,Standard NEF + latency speed rule (state of the art),True,0.1,45.31224456684402,125.35285701300477,8.741940366741018,0.0,True
+10,B5_nef_ia,"NEF + AI (NWDAF), full speed until warned",True,,62.02740147873153,171.74262905944397,-1.2936695661214908,0.08718736615425002,True
+10,B6_herald_ia,NEF + AI + HERALD speed law,True,4.0,19.085856824154096,53.62854200111921,7.703763277275834,0.07567223175568866,True
+10,B6r_herald_sans_ia,HERALD without AI (reactive alert only),True,4.0,22.311025282883495,62.840783536174456,7.946259428069929,0.0,True
+10,B6u_herald_uniforme,HERALD with a uniform risk budget,True,10.0,62.02740147873153,171.74262905944397,-1.2936695661214908,0.08718736615425002,True
+25,B0_full,"Standard NEF (reactive alert), full speed",True,,71.3306400895824,196.91228153742682,0.0,0.0,True
+25,B1_prudent,Always slow (v0 everywhere),False,,0.0,0.0,109.1429916930543,,True
+25,B2_latency,Standard NEF + latency speed rule (state of the art),True,0.1,45.31224456684402,125.35285701300477,8.741940366741018,0.0,True
+25,B5_nef_ia,"NEF + AI (NWDAF), full speed until warned",True,,62.02740147873153,171.74262905944397,-1.2936695661214908,0.08718736615425002,True
+25,B6_herald_ia,NEF + AI + HERALD speed law,True,2.5,10.651053372499744,31.25590332348823,21.22850445926876,0.09376767621611577,True
+25,B6r_herald_sans_ia,HERALD without AI (reactive alert only),True,2.5,12.084936851766797,35.69749729538305,20.795956154983475,0.0,True
+25,B6u_herald_uniforme,HERALD with a uniform risk budget,True,10.0,62.02740147873153,171.74262905944397,-1.2936695661214908,0.08718736615425002,True
+50,B0_full,"Standard NEF (reactive alert), full speed",True,,71.3306400895824,196.91228153742682,0.0,0.0,True
+50,B1_prudent,Always slow (v0 everywhere),False,,0.0,0.0,109.1429916930543,,True
+50,B2_latency,Standard NEF + latency speed rule (state of the art),True,0.1,45.31224456684402,125.35285701300477,8.741940366741018,0.0,True
+50,B5_nef_ia,"NEF + AI (NWDAF), full speed until warned",True,,62.02740147873153,171.74262905944397,-1.2936695661214908,0.08718736615425002,True
+50,B6_herald_ia,NEF + AI + HERALD speed law,True,0.5,1.7301067878602612,4.935112181073051,47.24653724364742,0.06909158957822734,True
+50,B6r_herald_sans_ia,HERALD without AI (reactive alert only),True,0.5,1.936748312440905,5.5931280680114766,47.01214468427338,0.0,True
+50,B6u_herald_uniforme,HERALD with a uniform risk budget,True,10.0,62.02740147873153,171.74262905944397,-1.2936695661214908,0.08718736615425002,True

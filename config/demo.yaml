@@ -1,0 +1,40 @@
+# Configuration de démonstration : trace SYNTHÉTIQUE, pour vérifier que toute la chaîne
+# tourne sur votre machine avant de brancher le banc et les vraies traces.
+# Aucun résultat obtenu avec ce fichier ne doit apparaître dans le papier.
+extends: herald.yaml
+
+project:
+  data_dir: data/demo
+  results_dir: results/demo
+
+traces:
+  files: ["data/demo/raw/demo_trace.csv"]
+  columns:
+    time: t
+    time_format: seconds
+    lat: lat
+    lon: lon
+    run_id: run_id
+    rtt_ms: rtt_ms
+    ul_mbps: ul_mbps
+    features: [rsrp, sinr]
+  clusters: 4
+  min_events_per_cluster: 15
+
+sim:
+  laps: 3
+  n_shuttles: 3
+
+sweep:
+  seeds: [1]
+  rhos: [0.003, 0.03]
+  headways_s: [300, 900]
+  latency_refs_s: [0.2]
+  jobs: 2
+  breach:
+    at_s: 600
+    delta_s: 2.0
+
+# La trace synthétique plafonne à 25 Mbit/s : avec 32 Mbit/s (5GAA) elle serait toujours « dégradée ».
+requirement:
+  ul_mbps: 8

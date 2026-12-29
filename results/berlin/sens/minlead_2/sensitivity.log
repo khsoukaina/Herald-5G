@@ -1,0 +1,77 @@
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/22_train_predictor.py --config /home/su_khalil/herald-free5gc/config/sens/berlin/minlead_2.yaml
+Choix du modèle sur les passages de validation (jamais sur le test) :
+préavis utile minimal : 2.00 s (predictor.min_lead_s = 2.0)
+validation : 7 passage(s), 56 dégradation(s)
+   lightgbm       PR-AUC 0.792  prévenues 75% (≥ 2 s, ≤ 1 FA/km, θ=0.8)  inférence 1.50 ms
+   xgboost        PR-AUC 0.820  prévenues 66% (≥ 2 s, ≤ 1 FA/km, θ=0.7)  inférence 21.99 ms
+   catboost       PR-AUC 0.826  prévenues 73% (≥ 2 s, ≤ 1 FA/km, θ=0.8)  inférence 1.81 ms
+   hgb            PR-AUC 0.810  prévenues 73% (≥ 2 s, ≤ 1 FA/km, θ=0.8)  inférence 21.38 ms
+   gbm            PR-AUC 0.815  prévenues 71% (≥ 2 s, ≤ 1 FA/km, θ=0.85)  inférence 1.94 ms
+-> modèle retenu : lightgbm
+   test lightgbm     PR-AUC 0.471  prévenues 62%  avance médiane 12.5 s  FA 0.32/km
+   test catboost     PR-AUC 0.513  prévenues 53%  avance médiane 13.0 s  FA 0.21/km
+   test hgb          PR-AUC 0.487  prévenues 58%  avance médiane 10.5 s  FA 0.32/km
+   test gbm          PR-AUC 0.442  prévenues 47%  avance médiane 11.0 s  FA 0.16/km
+   test xgboost      PR-AUC 0.476  prévenues 60%  avance médiane 11.0 s  FA 0.16/km
+figure : /home/su_khalil/herald-free5gc/results/berlin/sens/minlead_2/figures/fig_model_selection.png
+seuil de fonctionnement θ* = 0.8 (choisi en validation, utilisé par le NWDAF et SUMO)
+modèle lightgbm, AUC test = 0.9100699806614077, PR-AUC test = 0.470716921750385
+   θ=0.3: alertes avant 56% des dégradations, préavis brut médian 11.0 s, fausses alertes 0.20 / km
+   θ=0.5: alertes avant 65% des dégradations, préavis brut médian 11.5 s, fausses alertes 0.30 / km
+   θ=0.7: alertes avant 67% des dégradations, préavis brut médian 10.0 s, fausses alertes 0.30 / km
+   θ=0.8: alertes avant 67% des dégradations, préavis brut médian 11.0 s, fausses alertes 0.30 / km
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/30_compose_notice.py --config /home/su_khalil/herald-free5gc/config/sens/berlin/minlead_2.yaml
+/home/su_khalil/herald-free5gc/30_compose_notice.py:77: DtypeWarning: Columns (6: method) have mixed types. Specify dtype option on import or set low_memory=False.
+  sbi = pd.read_csv(P["sbi_pairs"]) if P["sbi_pairs"].exists() else None
+55 dégradations, 385 échantillons de préavis -> /home/su_khalil/herald-free5gc/data/berlin/sens/minlead_2/notice/notice_samples.parquet
+                                               median       p05  no_warning
+source     param provenance                                                
+guard      0.6   traces + banc émulé + SBI  -0.125273 -0.146612    0.000000
+           0.8   traces + banc émulé + SBI  -0.148705 -0.165032    0.000000
+predictive 0.3   prédicteur + SBI           10.960321  1.457094    0.436364
+           0.5   prédicteur + SBI           11.434489  0.959579    0.345455
+           0.7   prédicteur + SBI            9.962733  0.959510    0.327273
+           0.8   prédicteur + SBI           10.957867  0.960233    0.327273
+reactive   1.0   banc émulé + SBI           -0.158960 -0.170215    0.000000
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/31_speed_tables.py --config /home/su_khalil/herald-free5gc/config/sens/berlin/minlead_2.yaml
+          policy  v_cap_mean  v_cap_min  lap_time_free_s  planned_risk_per_lap
+S0_aucune_alerte    7.000000        7.0       434.211279                   NaN
+    S2_nef_garde    3.393443        2.0      1219.925565              0.000000
+         B0_full    7.000000        7.0       434.211279                   NaN
+      B1_prudent    2.000000        2.0      1519.739477                   NaN
+      B2_latency    6.236014        2.0       589.862440                   NaN
+       B3_herald    3.393443        2.0      1219.925565              0.000000
+     B3u_uniform    2.000000        2.0      1519.739477              0.008893
+ B4_herald_fleet    3.885246        2.0      1112.782708              0.009507
+
+(temps de tour « libre » = Σ longueur / plafond, sans dégradation ni alerte ; le vrai temps vient de 41/42)
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/40_build_sumo_line.py --config /home/su_khalil/herald-free5gc/config/sens/berlin/minlead_2.yaml
+Success.
+réseau SUMO : /home/su_khalil/herald-free5gc/data/berlin/sens/minlead_2/sumo/line.net.xml  (tour 3039 m, ligne des traces 3039 m, échelle 1.000)
+pour le voir : sumo-gui -n /home/su_khalil/herald-free5gc/data/berlin/sens/minlead_2/sumo/line.net.xml
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/62_iso_efficiency.py --config /home/su_khalil/herald-free5gc/config/sens/berlin/minlead_2.yaml --seeds 1 2 --budget 25
+efficacité égale : 60 simulations (2 graine(s), ρ = [0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0], latences = [0.1, 0.2, 0.4, 0.8])
+[10/60] ok {'policy': 'S2_nef_garde', 'seed': 1, 'rho': 0.3} 
+[20/60] ok {'policy': 'B3_herald', 'seed': 1, 'rho': 3.0} 
+[30/60] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 30.0} 
+[40/60] ok {'policy': 'S2_nef_garde', 'seed': 2, 'rho': 0.3} 
+[50/60] ok {'policy': 'B3_herald', 'seed': 2, 'rho': 3.0} 
+[60/60] ok {'policy': 'B4_herald_fleet', 'seed': 2, 'rho': 30.0} 
+
+Temps de tour de référence (B0, pleine vitesse) : 759 s
+
+Budget : temps de tour ≤ B0 + 25 %  ->  conclusion NE TIENT PAS
+   B0_full                            exposition  63.25 %  dangereuses  199.05 /100 km  tour   +0.0 %
+   B1_prudent        HORS BUDGET                  exposition   0.00 %  dangereuses    0.00 /100 km  tour +100.2 %
+   B2_latency        latence 0.1 s    exposition  52.72 %  dangereuses  164.50 /100 km  tour   +8.4 %
+   B3_herald         ρ = 3            exposition  54.44 %  dangereuses  169.44 /100 km  tour   +5.6 %
+   B4_herald_fleet   ρ = 0.3          exposition  34.18 %  dangereuses  106.93 /100 km  tour  +15.9 %
+   S2_nef_garde      ρ = 3            exposition  38.84 %  dangereuses  121.73 /100 km  tour  +17.2 %
+
+tableau : /home/su_khalil/herald-free5gc/results/berlin/sens/minlead_2/tables/iso_efficiency.csv
+figure : /home/su_khalil/herald-free5gc/results/berlin/sens/minlead_2/figures/fig_iso_frontier.png

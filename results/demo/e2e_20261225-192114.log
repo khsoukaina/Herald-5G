@@ -1,0 +1,144 @@
+
+=================== 0. configuration : /home/su_khalil/herald-free5gc/config/demo.yaml (journal complet : results/demo/e2e_20261225-192114.log) (0 min)
+   ATTENTION : trace SYNTHÉTIQUE. Ces résultats valident la chaîne, ils ne vont pas dans le papier.
+   trace OK : data/demo/raw/demo_trace.csv
+   module OK : sklearn
+   module OK : lightgbm
+   module OK : xgboost
+   module OK : catboost
+   module OK : traci
+   module OK : sumolib
+
+=================== 1. traces et choix du modèle (5 modèles de boosting) (0 min)
+60 passages, ligne de référence = passage 47 (2682 m)
+232 dégradations (dont 69 dans les passages de test), 54 segments de 50 m
+probabilité de dégradation par passage : moyenne 0.222, max 1.000
+persistance : T_c = 3205 s sur 711 paires (fiable)
+Choix du modèle sur les passages de validation (jamais sur le test) :
+   lightgbm       PR-AUC 0.614  prévenues 55% (≥ 2 s, ≤ 1 FA/km, θ=0.45)  inférence 1.05 ms
+   xgboost        PR-AUC 0.617  prévenues 52% (≥ 2 s, ≤ 1 FA/km, θ=0.45)  inférence 20.99 ms
+   catboost       PR-AUC 0.601  prévenues 50% (≥ 2 s, ≤ 1 FA/km, θ=0.5)  inférence 1.33 ms
+   hgb            PR-AUC 0.620  prévenues 57% (≥ 2 s, ≤ 1 FA/km, θ=0.55)  inférence 21.36 ms
+   gbm            PR-AUC 0.612  prévenues 57% (≥ 2 s, ≤ 1 FA/km, θ=0.55)  inférence 1.61 ms
+-> modèle retenu : hgb
+   test hgb          PR-AUC 0.595  prévenues 57%  avance médiane 13.0 s  FA 0.69/km
+   test gbm          PR-AUC 0.599  prévenues 57%  avance médiane 18.0 s  FA 0.62/km
+   test lightgbm     PR-AUC 0.592  prévenues 61%  avance médiane 12.0 s  FA 1.21/km
+   test xgboost      PR-AUC 0.593  prévenues 55%  avance médiane 15.0 s  FA 1.10/km
+   test catboost     PR-AUC 0.582  prévenues 55%  avance médiane 15.0 s  FA 0.98/km
+figure : /home/su_khalil/herald-free5gc/results/demo/figures/fig_model_selection.png
+seuil de fonctionnement θ* = 0.55 (choisi en validation, utilisé par le NWDAF et SUMO)
+modèle hgb, AUC test = 0.7452481117287468, PR-AUC test = 0.5945017526294016
+   θ=0.3: alertes avant 86% des dégradations, préavis brut médian 22.0 s, fausses alertes 3.81 / km
+   θ=0.5: alertes avant 72% des dégradations, préavis brut médian 13.0 s, fausses alertes 1.14 / km
+   θ=0.55: alertes avant 71% des dégradations, préavis brut médian 12.0 s, fausses alertes 0.57 / km
+   θ=0.7: alertes avant 68% des dégradations, préavis brut médian 11.0 s, fausses alertes 0.17 / km
+model     pr_auc              roc_auc             theta_at_budget  recall_at_budget    lead_median_s  fa_per_km           fit_s               infer_ms          
+hgb       0.6200964035580777  0.7233479070389012  0.55             0.5681818181818182  11.0           0.8612417359140865  1.2795018669985438  21.35558400004811 
+gbm       0.6124682852120945  0.7192809944070921  0.55             0.5681818181818182  15.0           0.6220079203823958  25.26611660099843   1.6061195001384476
+lightgbm  0.6143978733907571  0.7120988844884846  0.45             0.5454545454545454  11.5           0.8133949728077484  2.882415582998874   1.0491285011084983
+xgboost   0.6165422828756587  0.720985774835346   0.45             0.5227272727272727  11.0           0.7655482097014102  2.874854523999602   20.99219499996252 
+catboost  0.6014395132855834  0.7131011653546719  0.5              0.5                 11.5           0.7655482097014102  4.522130619001473   1.3341855001272052
+
+=================== 2. banc free5GC (NWDAF avec le modèle retenu, alertes par le vrai NEF) (1 min)
+   mesures précédentes archivées : data/demo/bench.ancien-20261225-192247
+[19:22:48] abonné imsi-208930000000001 déjà présent : remplacement
+[19:22:48] abonné imsi-208930000000001 créé (GPSI msisdn-0900000000)
+[19:22:48] terminé. Étape suivante : bench/03_ue_up.sh
+[19:22:49] UE enregistré, session PDU uesimtun0 = 10.60.0.3
+[19:22:50] le moniteur QoS émettra depuis : upf
+[19:22:52] GTP-U observé sur N3 : les sondes traversent bien le plan utilisateur
+[19:22:54] RTT de base UPF <-> UE : 2.592 ms
+[19:22:54] table IP -> NF : /home/su_khalil/herald-free5gc/data/demo/bench/nf_ips.json
+[19:22:55] netem prêt sur eth0 (GTP-U, port 2152) : ul=ueransim dl=upf
+[19:22:55] terminé. Étape suivante : AF (04) et NWDAF (07) dans deux terminaux, puis bench/05_subscribe.sh
+[19:22:55] AF HERALD (journal : /home/su_khalil/herald-free5gc/data/demo/bench/af.out)
+[19:22:55] NWDAF (journal : /home/su_khalil/herald-free5gc/data/demo/bench/nwdaf.out)
+[19:22:56] abonnement native : HTTP 201 en 0.012775 s (AF -> NEF -> UDM -> AMF)
+[19:22:56] abonnement mon-1.0 : HTTP 201 en 0.011239 s (AF -> NEF -> UDM -> AMF)
+[19:22:56] abonnement mon-0.8 : HTTP 201 en 0.010667 s (AF -> NEF -> UDM -> AMF)
+[19:22:56] abonnement mon-0.6 : HTTP 201 en 0.011993 s (AF -> NEF -> UDM -> AMF)
+[19:22:56] abonnement nwdaf : HTTP 201 en 0.011597 s (AF -> NEF -> UDM -> AMF)
+[19:22:57] canal native : corrélation 1
+[19:22:57] canal mon-1.0 : corrélation 2
+[19:22:57] canal mon-0.8 : corrélation 3
+[19:22:57] canal mon-0.6 : corrélation 4
+[19:22:57] canal nwdaf : corrélation 5
+[19:22:57] canaux écrits dans /home/su_khalil/herald-free5gc/data/demo/bench/channels.env
+[19:22:57] abonnement NWDAF (QOS_SUSTAINABILITY) : HTTP 200
+[19:22:57] terminé. Étape suivante : bench/06_qos_monitor.sh (terminal dédié) puis bench/10_campaign.sh
+[19:22:57] moniteur QoS (journal : /home/su_khalil/herald-free5gc/data/demo/bench/monitor.out)
+[19:23:01] capture sur br-free5gc (tcp port 8000 or tcp port 9000 or tcp port 9100) -> /home/su_khalil/herald-free5gc/data/demo/bench/sbi.pcap
+[19:23:02] charge idle : aucune
+[19:23:20] épisode 1 (idle / step / 1/200)
+[19:23:54] épisode 2 (idle / ramp / 1/200)
+[19:24:23] épisode 3 (idle / rate / 1/200)
+[19:24:53] épisode 4 (idle / loss / 1/200)
+[19:25:22] épisode 5 (idle / step / 2/200)
+[19:25:56] épisode 6 (idle / ramp / 2/200)
+[19:26:24] épisode 7 (idle / rate / 2/200)
+[19:26:55] épisode 8 (idle / loss / 2/200)
+[19:27:23] épisode 9 (idle / step / 3/200)
+[19:27:58] épisode 10 (idle / ramp / 3/200)
+[19:28:26] épisode 11 (idle / rate / 3/200)
+[19:28:57] épisode 12 (idle / loss / 3/200)
+[19:29:25] épisode 13 (idle / step / 4/200)
+[19:29:59] épisode 14 (idle / ramp / 4/200)
+[19:30:28] épisode 15 (idle / rate / 4/200)
+[19:30:58] épisode 16 (idle / loss / 4/200)
+[19:31:27] épisode 17 (idle / step / 5/200)
+[19:32:01] épisode 18 (idle / ramp / 5/200)
+[19:32:29] épisode 19 (idle / rate / 5/200)
+[19:33:00] épisode 20 (idle / loss / 5/200)
+[19:33:28] épisode 21 (idle / step / 6/200)
+[19:34:02] épisode 22 (idle / ramp / 6/200)
+[19:34:30] épisode 23 (idle / rate / 6/200)
+[19:35:01] épisode 24 (idle / loss / 6/200)
+[19:35:29] épisode 25 (idle / step / 7/200)
+[19:36:03] épisode 26 (idle / ramp / 7/200)
+[19:36:32] épisode 27 (idle / rate / 7/200)
+[19:37:02] épisode 28 (idle / loss / 7/200)
+[19:37:31] épisode 29 (idle / step / 8/200)
+[19:38:05] épisode 30 (idle / ramp / 8/200)
+[19:38:33] épisode 31 (idle / rate / 8/200)
+[19:39:04] épisode 32 (idle / loss / 8/200)
+[19:39:32] épisode 33 (idle / step / 9/200)
+[19:40:06] épisode 34 (idle / ramp / 9/200)
+[19:40:35] épisode 35 (idle / rate / 9/200)
+[19:41:05] épisode 36 (idle / loss / 9/200)
+[19:41:34] épisode 37 (idle / step / 10/200)
+[19:42:09] épisode 38 (idle / ramp / 10/200)
+[19:42:38] épisode 39 (idle / rate / 10/200)
+[19:43:09] épisode 40 (idle / loss / 10/200)
+[19:43:37] épisode 41 (idle / step / 11/200)
+[19:44:11] épisode 42 (idle / ramp / 11/200)
+[19:44:40] épisode 43 (idle / rate / 11/200)
+[19:45:10] épisode 44 (idle / loss / 11/200)
+[19:45:39] épisode 45 (idle / step / 12/200)
+[19:46:14] épisode 46 (idle / ramp / 12/200)
+[19:46:42] épisode 47 (idle / rate / 12/200)
+[19:47:13] épisode 48 (idle / loss / 12/200)
+[19:47:41] épisode 49 (idle / step / 13/200)
+[19:48:18] épisode 50 (idle / ramp / 13/200)
+[19:48:46] épisode 51 (idle / rate / 13/200)
+[19:49:17] épisode 52 (idle / loss / 13/200)
+[19:49:45] épisode 53 (idle / step / 14/200)
+[19:50:20] épisode 54 (idle / ramp / 14/200)
+[19:50:48] épisode 55 (idle / rate / 14/200)
+[19:51:19] épisode 56 (idle / loss / 14/200)
+[19:51:47] épisode 57 (idle / step / 15/200)
+[19:52:22] épisode 58 (idle / ramp / 15/200)
+[19:52:50] épisode 59 (idle / rate / 15/200)
+[19:53:21] épisode 60 (idle / loss / 15/200)
+[19:53:50] épisode 61 (idle / step / 16/200)
+[19:54:24] épisode 62 (idle / ramp / 16/200)
+[19:54:52] épisode 63 (idle / rate / 16/200)
+[19:55:23] épisode 64 (idle / loss / 16/200)
+[19:55:52] épisode 65 (idle / step / 17/200)
+[19:56:27] épisode 66 (idle / ramp / 17/200)
+[19:56:55] épisode 67 (idle / rate / 17/200)
+[19:57:26] épisode 68 (idle / loss / 17/200)
+[19:57:55] épisode 69 (idle / step / 18/200)
+[19:58:29] épisode 70 (idle / ramp / 18/200)
+[19:58:58] épisode 71 (idle / rate / 18/200)
+[19:59:28] épisode 72 (idle / loss / 18/200)

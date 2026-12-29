@@ -1,0 +1,7 @@
+budget_pct,policy,configuration,in_budget,param,exposure_pct,unsafe_per_100km,lap_overhead_pct,false_slowdowns_per_km,conclusion_tient
+25.0,B0_full,"NEF standard : alerte réactive, pleine vitesse",True,,49.315118970318174,289.5322941292869,0.0,0.0,True
+25.0,B1_prudent,Toujours prudent : v0 partout (référence de sûreté),False,,0.0,0.0,57.835767076104716,,True
+25.0,B2_latency,NEF standard + vitesse selon la latence (état de l'art),True,0.1,43.85032756394309,257.0432509754926,8.535600339243182,0.0,True
+25.0,B3_herald,HERALD : NEF + moniteur + NWDAF (modèle IA),True,3.0,41.964661701845365,249.22921267886397,10.0108465501624,0.23853621287534363,True
+25.0,B4_herald_fleet,HERALD complet : + préavis de flotte,True,0.01,32.46029274369355,187.1261574983413,24.429834936276556,0.8677666797240953,True
+25.0,S2_nef_garde,"NEF + moniteur QoS (seuil de garde), sans IA",True,3.0,31.95671667064338,190.0018670773717,20.973362488244806,0.04935112835330337,True

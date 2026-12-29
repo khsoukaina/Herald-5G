@@ -1,0 +1,345 @@
+
+=================== 1. comparaison à temps de tour égal : seulement les nouveaux ρ (2,5 ; 3 ; 4) (0 min)
+réglables : ['B6_herald_ia'] ; points fixes : ['B0_full', 'B1_prudent', 'B5_nef_ia'] ; B2 : [0.03, 0.05, 0.1, 0.2, 0.4, 0.8] ; politique HERALD jugée : B6_herald_ia ; options SUMO : --rewarn on --brake-margin 1
+reprise : 105 run(s) déjà faits gardés, 15 à lancer
+efficacité égale : 15 simulations (5 graine(s), ρ = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 2.5, 3.0, 4.0, 5.0, 10.0, 20.0, 50.0], latences = [0.03, 0.05, 0.1, 0.2, 0.4, 0.8])
+[10/15] ok {'policy': 'B6_herald_ia', 'seed': 4, 'rho': 2.5} 
+[15/15] ok {'policy': 'B6_herald_ia', 'seed': 5, 'rho': 4.0} 
+
+Temps de tour de référence (B0, pleine vitesse) : 727 s
+
+Budget : temps de tour ≤ B0 + 10 %  ->  conclusion TIENT
+   B0_full                            exposition  71.33 %  dangereuses  196.91 /100 km  tour   +0.0 %
+   B1_prudent        HORS BUDGET                  exposition   0.00 %  dangereuses    0.00 /100 km  tour +109.1 %
+   B2_latency        latence 0.1 s    exposition  45.31 %  dangereuses  125.35 /100 km  tour   +8.7 %
+   B5_nef_ia                          exposition  62.03 %  dangereuses  171.74 /100 km  tour   -1.3 %
+   B6_herald_ia      ρ = 4            exposition  19.09 %  dangereuses   53.63 /100 km  tour   +7.7 %
+
+Budget : temps de tour ≤ B0 + 25 %  ->  conclusion TIENT
+   B0_full                            exposition  71.33 %  dangereuses  196.91 /100 km  tour   +0.0 %
+   B1_prudent        HORS BUDGET                  exposition   0.00 %  dangereuses    0.00 /100 km  tour +109.1 %
+   B2_latency        latence 0.1 s    exposition  45.31 %  dangereuses  125.35 /100 km  tour   +8.7 %
+   B5_nef_ia                          exposition  62.03 %  dangereuses  171.74 /100 km  tour   -1.3 %
+   B6_herald_ia      ρ = 2.5          exposition  10.65 %  dangereuses   31.26 /100 km  tour  +21.2 %
+
+Budget : temps de tour ≤ B0 + 50 %  ->  conclusion TIENT
+   B0_full                            exposition  71.33 %  dangereuses  196.91 /100 km  tour   +0.0 %
+   B1_prudent        HORS BUDGET                  exposition   0.00 %  dangereuses    0.00 /100 km  tour +109.1 %
+   B2_latency        latence 0.1 s    exposition  45.31 %  dangereuses  125.35 /100 km  tour   +8.7 %
+   B5_nef_ia                          exposition  62.03 %  dangereuses  171.74 /100 km  tour   -1.3 %
+   B6_herald_ia      ρ = 0.5          exposition   1.73 %  dangereuses    4.94 /100 km  tour  +47.2 %
+
+tableau : /home/su_khalil/herald-free5gc/results/berlin/tables/iso_efficiency.csv
+figure : /home/su_khalil/herald-free5gc/results/berlin/figures/fig_iso_frontier.png
+   ρ retenu (budget +10 %) : 4 (avant : 5)
+
+=================== 2. le ρ a changé : scénarios (63) refaits au nouveau ρ, 3 variantes (5 min)
+réglages : ré-avertissement on, marge de freinage 1 m
+4 scénarios × 10 graines = 40 simulations (sans fenêtre SUMO)
+[1/40] ok 1. No NEF graine 1 
+[2/40] ok 1. No NEF graine 2 
+[3/40] ok 1. No NEF graine 3 
+[4/40] ok 1. No NEF graine 4 
+[5/40] ok 1. No NEF graine 5 
+[6/40] ok 1. No NEF graine 6 
+[7/40] ok 1. No NEF graine 7 
+[8/40] ok 1. No NEF graine 8 
+[9/40] ok 1. No NEF graine 9 
+[10/40] ok 1. No NEF graine 10 
+[11/40] ok 2. Standard NEF (reactive alert) graine 1 
+[12/40] ok 2. Standard NEF (reactive alert) graine 2 
+[13/40] ok 2. Standard NEF (reactive alert) graine 3 
+[14/40] ok 2. Standard NEF (reactive alert) graine 4 
+[15/40] ok 2. Standard NEF (reactive alert) graine 5 
+[16/40] ok 2. Standard NEF (reactive alert) graine 6 
+[17/40] ok 2. Standard NEF (reactive alert) graine 7 
+[18/40] ok 2. Standard NEF (reactive alert) graine 8 
+[19/40] ok 2. Standard NEF (reactive alert) graine 9 
+[20/40] ok 2. Standard NEF (reactive alert) graine 10 
+[21/40] ok 3. NEF + AI (NWDAF) graine 1 
+[22/40] ok 3. NEF + AI (NWDAF) graine 2 
+[23/40] ok 3. NEF + AI (NWDAF) graine 3 
+[24/40] ok 3. NEF + AI (NWDAF) graine 4 
+[25/40] ok 3. NEF + AI (NWDAF) graine 5 
+[26/40] ok 3. NEF + AI (NWDAF) graine 6 
+[27/40] ok 3. NEF + AI (NWDAF) graine 7 
+[28/40] ok 3. NEF + AI (NWDAF) graine 8 
+[29/40] ok 3. NEF + AI (NWDAF) graine 9 
+[30/40] ok 3. NEF + AI (NWDAF) graine 10 
+[31/40] ok 4. NEF + AI + HERALD speed law graine 1 
+[32/40] ok 4. NEF + AI + HERALD speed law graine 2 
+[33/40] ok 4. NEF + AI + HERALD speed law graine 3 
+[34/40] ok 4. NEF + AI + HERALD speed law graine 4 
+[35/40] ok 4. NEF + AI + HERALD speed law graine 5 
+[36/40] ok 4. NEF + AI + HERALD speed law graine 6 
+[37/40] ok 4. NEF + AI + HERALD speed law graine 7 
+[38/40] ok 4. NEF + AI + HERALD speed law graine 8 
+[39/40] ok 4. NEF + AI + HERALD speed law graine 9 
+[40/40] ok 4. NEF + AI + HERALD speed law graine 10 
+
+Benchmark 3 scénarios (moyenne sur les graines) :
+                        scenario  graines  trop_vite_pct  trop_vite_sd  passages_avertis_pct  passages_repetes_pct  trop_vite_100km  arret_urgence_s  tour_s  tour_sd  ralent_inutiles_km
+                       1. No NEF       10           73.9          11.5                   0.0                  68.0            201.9           5401.0   721.6     33.8                 0.0
+2. Standard NEF (reactive alert)       10           73.9          11.5                   0.0                  68.0            201.9           5401.0   721.6     33.8                 0.0
+             3. NEF + AI (NWDAF)       10           63.6           9.3                  21.9                  68.5            174.4           4653.8   713.0     33.0                 0.1
+  4. NEF + AI + HERALD speed law       10           18.2           6.9                  22.3                  66.5             51.3           1371.4   774.2     31.5                 0.1
+
+Sur le banc free5GC, dernier rejeu des traces (préavis mesuré, s ; bench_replay_notice.csv) :
+          source  param  n   warned    median       p05  positive
+           guard    0.6 55 0.309091 -0.191206 -0.253089  0.018182
+           guard    0.8 55 0.272727 -0.226657 -0.328706  0.018182
+predictive_bench    0.7 55 0.545455 -0.155799 -7.821386  0.218182
+  reactive_bench    1.0 55 0.236364 -0.243828 -4.431421  0.018182
+
+tableau : /home/su_khalil/herald-free5gc/results/berlin/tables/bench3_rwon_bm1_herald_rho4.csv
+figure : /home/su_khalil/herald-free5gc/results/berlin/figures/fig_bench3_rwon_bm1_herald_rho4.png
+0 échec(s)
+réglages : ré-avertissement on, marge de freinage 1 m
+4 scénarios × 10 graines = 40 simulations (sans fenêtre SUMO)
+[1/40] ok 1. No NEF graine 1 
+[2/40] ok 1. No NEF graine 2 
+[3/40] ok 1. No NEF graine 3 
+[4/40] ok 1. No NEF graine 4 
+[5/40] ok 1. No NEF graine 5 
+[6/40] ok 1. No NEF graine 6 
+[7/40] ok 1. No NEF graine 7 
+[8/40] ok 1. No NEF graine 8 
+[9/40] ok 1. No NEF graine 9 
+[10/40] ok 1. No NEF graine 10 
+[11/40] ok 2. Standard NEF (reactive alert) graine 1 
+[12/40] ok 2. Standard NEF (reactive alert) graine 2 
+[13/40] ok 2. Standard NEF (reactive alert) graine 3 
+[14/40] ok 2. Standard NEF (reactive alert) graine 4 
+[15/40] ok 2. Standard NEF (reactive alert) graine 5 
+[16/40] ok 2. Standard NEF (reactive alert) graine 6 
+[17/40] ok 2. Standard NEF (reactive alert) graine 7 
+[18/40] ok 2. Standard NEF (reactive alert) graine 8 
+[19/40] ok 2. Standard NEF (reactive alert) graine 9 
+[20/40] ok 2. Standard NEF (reactive alert) graine 10 
+[21/40] ok 3. NEF + AI (NWDAF) graine 1 
+[22/40] ok 3. NEF + AI (NWDAF) graine 2 
+[23/40] ok 3. NEF + AI (NWDAF) graine 3 
+[24/40] ok 3. NEF + AI (NWDAF) graine 4 
+[25/40] ok 3. NEF + AI (NWDAF) graine 5 
+[26/40] ok 3. NEF + AI (NWDAF) graine 6 
+[27/40] ok 3. NEF + AI (NWDAF) graine 7 
+[28/40] ok 3. NEF + AI (NWDAF) graine 8 
+[29/40] ok 3. NEF + AI (NWDAF) graine 9 
+[30/40] ok 3. NEF + AI (NWDAF) graine 10 
+[31/40] ok 4. NEF + AI + HERALD speed law graine 1 
+[32/40] ok 4. NEF + AI + HERALD speed law graine 2 
+[33/40] ok 4. NEF + AI + HERALD speed law graine 3 
+[34/40] ok 4. NEF + AI + HERALD speed law graine 4 
+[35/40] ok 4. NEF + AI + HERALD speed law graine 5 
+[36/40] ok 4. NEF + AI + HERALD speed law graine 6 
+[37/40] ok 4. NEF + AI + HERALD speed law graine 7 
+[38/40] ok 4. NEF + AI + HERALD speed law graine 8 
+[39/40] ok 4. NEF + AI + HERALD speed law graine 9 
+[40/40] ok 4. NEF + AI + HERALD speed law graine 10 
+
+Benchmark 3 scénarios (moyenne sur les graines) :
+                        scenario  graines  trop_vite_pct  trop_vite_sd  passages_avertis_pct  passages_repetes_pct  trop_vite_100km  arret_urgence_s  tour_s  tour_sd  ralent_inutiles_km
+                       1. No NEF       10           73.9          11.5                   0.0                  68.0            201.9           5401.0   721.6     33.8                 0.0
+2. Standard NEF (reactive alert)       10           73.9          11.5                   1.8                  68.0            201.7           5393.5   721.6     33.8                 0.0
+             3. NEF + AI (NWDAF)       10           63.2           9.8                  16.3                  68.4            173.1           4625.5   717.4     33.8                 0.1
+  4. NEF + AI + HERALD speed law       10           18.9           6.8                  16.1                  66.5             53.1           1419.9   777.5     33.1                 0.1
+
+Sur le banc free5GC, dernier rejeu des traces (préavis mesuré, s ; bench_replay_notice.csv) :
+          source  param  n   warned    median       p05  positive
+           guard    0.6 55 0.309091 -0.191206 -0.253089  0.018182
+           guard    0.8 55 0.272727 -0.226657 -0.328706  0.018182
+predictive_bench    0.7 55 0.545455 -0.155799 -7.821386  0.218182
+  reactive_bench    1.0 55 0.236364 -0.243828 -4.431421  0.018182
+
+tableau : /home/su_khalil/herald-free5gc/results/berlin/tables/bench3_rwon_bm1_nbench_herald_rho4.csv
+figure : /home/su_khalil/herald-free5gc/results/berlin/figures/fig_bench3_rwon_bm1_nbench_herald_rho4.png
+0 échec(s)
+réglages : ré-avertissement on, marge de freinage 1 m
+4 scénarios × 10 graines = 40 simulations (sans fenêtre SUMO)
+[1/40] ok 1. No NEF graine 1 
+[2/40] ok 1. No NEF graine 2 
+[3/40] ok 1. No NEF graine 3 
+[4/40] ok 1. No NEF graine 4 
+[5/40] ok 1. No NEF graine 5 
+[6/40] ok 1. No NEF graine 6 
+[7/40] ok 1. No NEF graine 7 
+[8/40] ok 1. No NEF graine 8 
+[9/40] ok 1. No NEF graine 9 
+[10/40] ok 1. No NEF graine 10 
+[11/40] ok 2. Standard NEF (reactive alert) graine 1 
+[12/40] ok 2. Standard NEF (reactive alert) graine 2 
+[13/40] ok 2. Standard NEF (reactive alert) graine 3 
+[14/40] ok 2. Standard NEF (reactive alert) graine 4 
+[15/40] ok 2. Standard NEF (reactive alert) graine 5 
+[16/40] ok 2. Standard NEF (reactive alert) graine 6 
+[17/40] ok 2. Standard NEF (reactive alert) graine 7 
+[18/40] ok 2. Standard NEF (reactive alert) graine 8 
+[19/40] ok 2. Standard NEF (reactive alert) graine 9 
+[20/40] ok 2. Standard NEF (reactive alert) graine 10 
+[21/40] ok 3. NEF + AI (NWDAF) graine 1 
+[22/40] ok 3. NEF + AI (NWDAF) graine 2 
+[23/40] ok 3. NEF + AI (NWDAF) graine 3 
+[24/40] ok 3. NEF + AI (NWDAF) graine 4 
+[25/40] ok 3. NEF + AI (NWDAF) graine 5 
+[26/40] ok 3. NEF + AI (NWDAF) graine 6 
+[27/40] ok 3. NEF + AI (NWDAF) graine 7 
+[28/40] ok 3. NEF + AI (NWDAF) graine 8 
+[29/40] ok 3. NEF + AI (NWDAF) graine 9 
+[30/40] ok 3. NEF + AI (NWDAF) graine 10 
+[31/40] ok 4. NEF + AI + HERALD speed law graine 1 
+[32/40] ok 4. NEF + AI + HERALD speed law graine 2 
+[33/40] ok 4. NEF + AI + HERALD speed law graine 3 
+[34/40] ok 4. NEF + AI + HERALD speed law graine 4 
+[35/40] ok 4. NEF + AI + HERALD speed law graine 5 
+[36/40] ok 4. NEF + AI + HERALD speed law graine 6 
+[37/40] ok 4. NEF + AI + HERALD speed law graine 7 
+[38/40] ok 4. NEF + AI + HERALD speed law graine 8 
+[39/40] ok 4. NEF + AI + HERALD speed law graine 9 
+[40/40] ok 4. NEF + AI + HERALD speed law graine 10 
+
+Benchmark 3 scénarios (moyenne sur les graines) :
+                        scenario  graines  trop_vite_pct  trop_vite_sd  passages_avertis_pct  passages_repetes_pct  trop_vite_100km  arret_urgence_s  tour_s  tour_sd  ralent_inutiles_km
+                       1. No NEF       10           31.6          33.7                   0.0                  78.5             49.0           1311.1   616.7    197.9                 0.0
+2. Standard NEF (reactive alert)       10           31.6          33.7                   1.4                  78.5             49.0           1311.0   616.7    197.9                 0.0
+             3. NEF + AI (NWDAF)       10           33.2          32.1                  19.3                  67.7             45.7           1219.1   622.7    191.6                 0.2
+  4. NEF + AI + HERALD speed law       10            9.0           7.2                  29.4                  69.2             36.3            969.4   779.5    103.1                 0.1
+
+Sur le banc free5GC, dernier rejeu des traces (préavis mesuré, s ; bench_replay_notice.csv) :
+          source  param  n   warned    median       p05  positive
+           guard    0.6 55 0.309091 -0.191206 -0.253089  0.018182
+           guard    0.8 55 0.272727 -0.226657 -0.328706  0.018182
+predictive_bench    0.7 55 0.545455 -0.155799 -7.821386  0.218182
+  reactive_bench    1.0 55 0.236364 -0.243828 -4.431421  0.018182
+
+tableau : /home/su_khalil/herald-free5gc/results/berlin/tables/bench3_rwon_bm1_nbench_sp_herald_rho4.csv
+figure : /home/su_khalil/herald-free5gc/results/berlin/figures/fig_bench3_rwon_bm1_nbench_sp_herald_rho4.png
+0 échec(s)
+
+=================== 3. moniteur de contrat corrigé (67) : au ρ retenu, puis à ρ = 0,5 (où la loi fait de vraies promesses) (38 min)
+B6_herald_ia ; rupture : +2 s de retard à t = 3000 s ; 5 graines × 3 cas
+[1/15] ok H0 graine 1 
+[2/15] ok H0 graine 2 
+[3/15] ok H0 graine 3 
+[4/15] ok H0 graine 4 
+[5/15] ok H0 graine 5 
+[6/15] ok H1-on graine 1 
+[7/15] ok H1-on graine 2 
+[8/15] ok H1-on graine 3 
+[9/15] ok H1-on graine 4 
+[10/15] ok H1-on graine 5 
+[11/15] ok H1-off graine 1 
+[12/15] ok H1-off graine 2 
+[13/15] ok H1-off graine 3 
+[14/15] ok H1-off graine 4 
+[15/15] ok H1-off graine 5 
+
+  case  seed monitor_alarm_by  monitor_alarm_t  breach_at  exposure  hits  hits_after_breach  unsafe_after_breach  unsafe_breach_undetected  mean_lap_s  sprt_tests  sprt_no_promise  sprt_promise_share  sprt_violation_rate  sprt_eps_mean  cusum_thr_s  cusum_p0  cusum_p1
+    H0     1              NaN              NaN        NaN  0.151194   377                  0                    0                         0  762.066667           0              120                 0.0                  NaN            NaN      0.65896     0.001     0.999
+    H0     2              NaN              NaN        NaN  0.259067   386                  0                    0                         0  824.350000           0              182                 0.0                  NaN            NaN      0.65896     0.001     0.999
+    H0     3              NaN              NaN        NaN  0.306773   251                  0                    0                         0  790.716667           0              123                 0.0                  NaN            NaN      0.65896     0.001     0.999
+    H0     4              NaN              NaN        NaN  0.125402   311                  0                    0                         0  774.527778           0              147                 0.0                  NaN            NaN      0.65896     0.001     0.999
+    H0     5              NaN              NaN        NaN  0.163728   397                  0                    0                         0  765.011111           0              120                 0.0                  NaN            NaN      0.65896     0.001     0.999
+H1-off     1              NaN              NaN     3000.0  0.167109   377                252                   47                        47  765.855556           0                0                 NaN                  NaN            NaN      0.65896     0.001     0.999
+H1-off     2              NaN              NaN     3000.0  0.261097   383                230                   66                        66  825.594444           0                0                 NaN                  NaN            NaN      0.65896     0.001     0.999
+H1-off     3              NaN              NaN     3000.0  0.261905   252                157                   32                        32  788.744444           0                0                 NaN                  NaN            NaN      0.65896     0.001     0.999
+H1-off     4              NaN              NaN     3000.0  0.137821   312                194                   38                        38  775.944444           0                0                 NaN                  NaN            NaN      0.65896     0.001     0.999
+H1-off     5              NaN              NaN     3000.0  0.164975   394                267                   61                        61  763.877778           0                0                 NaN                  NaN            NaN      0.65896     0.001     0.999
+ H1-on     1            CUSUM           3053.2     3000.0  0.045977   348                223                    0                         0 1227.572222           0               27                 0.0                  NaN            NaN      0.65896     0.001     0.999
+ H1-on     2            CUSUM           3082.4     3000.0  0.086634   404                251                    1                         1 1291.377778           0               70                 0.0                  NaN            NaN      0.65896     0.001     0.999
+ H1-on     3            CUSUM           3060.0     3000.0  0.158088   272                176                    1                         1 1296.672222           0               65                 0.0                  NaN            NaN      0.65896     0.001     0.999
+ H1-on     4            CUSUM           3048.2     3000.0  0.014493   345                227                    0                         0 1248.261111           0               62                 0.0                  NaN            NaN      0.65896     0.001     0.999
+ H1-on     5            CUSUM           3054.8     3000.0  0.010178   393                266                    0                         0 1211.277778           0               33                 0.0                  NaN            NaN      0.65896     0.001     0.999
+
+Résumé :
+  fausses alarmes sans rupture (H0) : 0/5 run(s)
+  avec rupture : 5/5 détectée(s) après la rupture, 0 alarme(s) AVANT la rupture (fausses alarmes)
+  délai de détection : médiane 55 s (min 48, max 82)
+  entrées trop rapides après la rupture : 48.8 sans moniteur, 0.4 avec (dont 0.4 avant que le moniteur ne réagisse)
+  passages sur des tronçons où la loi promet un préavis (ε <= seuil) : 0.0% ; les autres ne sont pas testés par le SPRT
+  CUSUM robuste : seuil 0.66 s, part au-dessus sous H0 0.1%, pour un retard de cusum_shift_s : 99.9%
+  verdict : OK : le moniteur ne se déclenche que sur une vraie rupture
+tableau : /home/su_khalil/herald-free5gc/results/berlin/tables/monitor_check_rwon_bm1_rho4.csv
+B6_herald_ia ; rupture : +2 s de retard à t = 3000 s ; 5 graines × 3 cas
+[1/15] ok H0 graine 1 
+[2/15] ok H0 graine 2 
+[3/15] ok H0 graine 3 
+[4/15] ok H0 graine 4 
+[5/15] ok H0 graine 5 
+[6/15] ok H1-on graine 1 
+[7/15] ok H1-on graine 2 
+[8/15] ok H1-on graine 3 
+[9/15] ok H1-on graine 4 
+[10/15] ok H1-on graine 5 
+[11/15] ok H1-off graine 1 
+[12/15] ok H1-off graine 2 
+[13/15] ok H1-off graine 3 
+[14/15] ok H1-off graine 4 
+[15/15] ok H1-off graine 5 
+
+  case  seed monitor_alarm_by  monitor_alarm_t  breach_at  exposure  hits  hits_after_breach  unsafe_after_breach  unsafe_breach_undetected  mean_lap_s  sprt_tests  sprt_no_promise  sprt_promise_share  sprt_violation_rate  sprt_eps_mean  cusum_thr_s  cusum_p0  cusum_p1
+    H0     1              NaN              NaN        NaN  0.000000   361                  0                    0                         0 1064.038889           0                7                 0.0                  NaN            NaN      0.65896     0.001     0.999
+    H0     2              NaN              NaN        NaN  0.021563   371                  0                    0                         0 1082.038889           0               38                 0.0                  NaN            NaN      0.65896     0.001     0.999
+    H0     3              NaN              NaN        NaN  0.011494   261                  0                    0                         0 1062.288889           0                3                 0.0                  NaN            NaN      0.65896     0.001     0.999
+    H0     4              NaN              NaN        NaN  0.033435   329                  0                    0                         0 1069.366667           0               11                 0.0                  NaN            NaN      0.65896     0.001     0.999
+    H0     5              NaN              NaN        NaN  0.020101   398                  0                    0                         0 1071.494444           0               17                 0.0                  NaN            NaN      0.65896     0.001     0.999
+H1-off     1              NaN              NaN     3000.0  0.000000   361                277                    0                         0 1063.738889           0                0                 NaN                  NaN            NaN      0.65896     0.001     0.999
+H1-off     2              NaN              NaN     3000.0  0.026954   371                254                   10                        10 1083.177778           0                0                 NaN                  NaN            NaN      0.65896     0.001     0.999
+H1-off     3              NaN              NaN     3000.0  0.011321   265                188                    0                         0 1063.622222           0                0                 NaN                  NaN            NaN      0.65896     0.001     0.999
+H1-off     4              NaN              NaN     3000.0  0.018293   328                241                    6                         6 1064.511111           0                0                 NaN                  NaN            NaN      0.65896     0.001     0.999
+H1-off     5              NaN              NaN     3000.0  0.022556   399                311                    9                         9 1070.961111           0                0                 NaN                  NaN            NaN      0.65896     0.001     0.999
+ H1-on     1            CUSUM           3057.8     3000.0  0.000000   357                273                    0                         0 1409.638889           0                7                 0.0                  NaN            NaN      0.65896     0.001     0.999
+ H1-on     2            CUSUM           3060.8     3000.0  0.000000   409                292                    0                         0 1411.588889           0               10                 0.0                  NaN            NaN      0.65896     0.001     0.999
+ H1-on     3            CUSUM           3104.0     3000.0  0.011029   272                195                    0                         0 1406.783333           0                3                 0.0                  NaN            NaN      0.65896     0.001     0.999
+ H1-on     4            CUSUM           3085.8     3000.0  0.000000   351                264                    0                         0 1402.866667           0                0                 NaN                  NaN            NaN      0.65896     0.001     0.999
+ H1-on     5            CUSUM           3085.8     3000.0  0.000000   414                326                    0                         0 1402.866667           0                0                 NaN                  NaN            NaN      0.65896     0.001     0.999
+
+Résumé :
+  fausses alarmes sans rupture (H0) : 0/5 run(s)
+  avec rupture : 5/5 détectée(s) après la rupture, 0 alarme(s) AVANT la rupture (fausses alarmes)
+  délai de détection : médiane 86 s (min 58, max 104)
+  entrées trop rapides après la rupture : 5.0 sans moniteur, 0.0 avec (dont 0.0 avant que le moniteur ne réagisse)
+  passages sur des tronçons où la loi promet un préavis (ε <= seuil) : 0.0% ; les autres ne sont pas testés par le SPRT
+  CUSUM robuste : seuil 0.66 s, part au-dessus sous H0 0.1%, pour un retard de cusum_shift_s : 99.9%
+  verdict : OK : le moniteur ne se déclenche que sur une vraie rupture
+tableau : /home/su_khalil/herald-free5gc/results/berlin/tables/monitor_check_rwon_bm1_rho0.5.csv
+
+=================== 4. trajectoires avec HERALD (64) et incertitudes (68) (51 min)
+1. No NEF …
+2. Standard NEF …
+3. NEF + AI (NWDAF) …
+4. NEF + AI + HERALD …
+figure : /home/su_khalil/herald-free5gc/results/berlin/figures/fig_trajectories_rwon_bm1_herald_rho4.png
+Modèle (test, θ* = 0.7, 6 passages, 55 dégradations) :
+  annoncées ≥ 3.83 s : 12.7%  [IC 95 % 5.6% ; 18.3%]
+  avance médiane des annoncées : 7.0 s  [IC 95 % 7.0 ; 9.0]
+
+SUMO (bench3_rwon_bm1_herald_rho4, 10 graines) :
+  B0_full            abordées trop vite (%)      73.9  [IC 95 % 65.7 ; 82.1]
+  B0_full            temps de tour (s)          721.6  [IC 95 % 697.4 ; 745.8]
+  B5_nef_ia          abordées trop vite (%)      63.6  [IC 95 % 56.9 ; 70.2]
+  B5_nef_ia          temps de tour (s)          713.0  [IC 95 % 689.4 ; 736.6]
+  B6_herald_ia       abordées trop vite (%)      18.2  [IC 95 % 13.3 ; 23.1]
+  B6_herald_ia       temps de tour (s)          774.2  [IC 95 % 751.7 ; 796.7]
+  S0_aucune_alerte   abordées trop vite (%)      73.9  [IC 95 % 65.7 ; 82.1]
+  S0_aucune_alerte   temps de tour (s)          721.6  [IC 95 % 697.4 ; 745.8]
+  différence appariée B5_nef_ia − B0_full (trop vite) : -10.3 points  [IC 95 % -14.2 ; -6.5] ; p = 0.0002
+  différence appariée B5_nef_ia − B0_full (tour) : -8.7 s  [IC 95 % -11.4 ; -6.0] ; p = 4.5e-05
+  différence appariée B6_herald_ia − B0_full (trop vite) : -55.7 points  [IC 95 % -64.7 ; -46.7] ; p = 2e-07
+  différence appariée B6_herald_ia − B0_full (tour) : +52.5 s  [IC 95 % +32.6 ; +72.5] ; p = 0.00021
+  différence appariée B6_herald_ia − B5_nef_ia (trop vite) : -45.4 points  [IC 95 % -53.0 ; -37.7] ; p = 3e-07
+  différence appariée B6_herald_ia − B5_nef_ia (tour) : +61.2 s  [IC 95 % +41.0 ; +81.4] ; p = 7.4e-05
+tableau : /home/su_khalil/herald-free5gc/results/berlin/tables/uncertainty.csv
+
+=================== 5. figures et tableaux du papier (80) (52 min)
+figures du papier -> /home/su_khalil/herald-free5gc/results/berlin/figures/paper
+  fig1_notice_cdf.pdf / .png
+  fig2_chain_latency.pdf / .png
+  fig3_predictor.pdf / .png
+  fig4_scenarios.pdf / .png
+  fig5_iso.pdf / .png
+  fig6_spacetime.pdf / .png
+  tab_robustness.tex
+tableaux LaTeX -> /home/su_khalil/herald-free5gc/results/berlin/tables/paper
+
+=================== terminé (52 min)
+   figures : results/berlin/figures/paper/   tableaux : results/berlin/tables/paper/ (dont tab_robustness.tex)

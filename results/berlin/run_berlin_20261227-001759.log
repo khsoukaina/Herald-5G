@@ -1,0 +1,143 @@
+
+=================== 0. vérifications (configuration /home/su_khalil/herald-free5gc/config/berlin.yaml) (0 min)
+   exigence : RTT ≥ 100 ms ou débit montant ≤ 8 Mbit/s
+   OK
+
+=================== 1. conversion des traces Berlin V2X (0 min)
+lignes avec une mesure d'exigence : 64% (RTT : 35%, débit montant : 29%)
+positions manquantes avant interpolation : 8.0% ; après : 0 % (trous > 120 s écartés)
+119 passages bruts ; tour de référence 17.3 km
+tronçons de 3 km les plus exposés (passages couvrant ≥ 80% du tronçon) :
+    14.3 ->  17.3 km : 11.1% des mesures dégradées, 38 passages
+    14.2 ->  17.2 km : 11.1% des mesures dégradées, 37 passages
+    14.1 ->  17.1 km : 11.0% des mesures dégradées, 37 passages
+    14.0 ->  17.0 km : 10.7% des mesures dégradées, 37 passages
+    13.9 ->  16.9 km : 10.5% des mesures dégradées, 37 passages
+    13.8 ->  16.8 km : 10.4% des mesures dégradées, 37 passages
+tronçon retenu : 14.3 -> 17.3 km (RTT ≥ 100 ms ou débit montant ≤ 8 Mbit/s : 11.1% des mesures, contre 4.7% sur tout le tour ; 38 passages)
+-> data/berlin/raw/berlin_op1.csv : 18 passages, 6,539 points ; RTT ≥ 100 ms : 0.1%, débit ≤ 8 Mbit/s : 0.4% ; passages avec RTT 8, avec débit montant 10
+-> data/berlin/raw/berlin_op2.csv : 20 passages, 6,981 points ; RTT ≥ 100 ms : 7.8%, débit ≤ 8 Mbit/s : 50.8% ; passages avec RTT 12, avec débit montant 8
+config/berlin.yaml existe déjà : non modifiée
+   data/berlin/raw/berlin_op1.csv : 18 passages, débit montant présent sur 54.8 % des points -> OK
+   data/berlin/raw/berlin_op2.csv : 20 passages, débit montant présent sur 31.1 % des points -> OK
+
+=================== 2. traces et comparaison des 5 modèles (validation sur passages réels) (0 min)
+40 passages, ligne de référence = passage 4 (3039 m)
+238 dégradations (dont 55 dans les passages de test), 61 segments de 50 m
+probabilité de dégradation par passage : moyenne 0.140, max 1.000
+persistance : T_c = 2545 s sur 52 paires (fiable)
+Choix du modèle sur les passages de validation (jamais sur le test) :
+préavis utile minimal : 3.83 s (predictor.min_lead_s = auto)
+validation : 7 passage(s), 56 dégradation(s)
+   lightgbm       PR-AUC 0.792  prévenues 73% (≥ 3.83333 s, ≤ 1 FA/km, θ=0.75)  inférence 1.52 ms
+   xgboost        PR-AUC 0.820  prévenues 64% (≥ 3.83333 s, ≤ 1 FA/km, θ=0.45)  inférence 16.97 ms
+   catboost       PR-AUC 0.826  prévenues 71% (≥ 3.83333 s, ≤ 1 FA/km, θ=0.8)  inférence 1.81 ms
+   hgb            PR-AUC 0.810  prévenues 71% (≥ 3.83333 s, ≤ 1 FA/km, θ=0.8)  inférence 22.27 ms
+   gbm            PR-AUC 0.815  prévenues 68% (≥ 3.83333 s, ≤ 1 FA/km, θ=0.85)  inférence 1.84 ms
+-> modèle retenu : lightgbm
+   test lightgbm     PR-AUC 0.471  prévenues 55%  avance médiane 14.0 s  FA 0.37/km
+   test catboost     PR-AUC 0.513  prévenues 44%  avance médiane 15.0 s  FA 0.21/km
+   test hgb          PR-AUC 0.487  prévenues 49%  avance médiane 13.0 s  FA 0.32/km
+   test gbm          PR-AUC 0.442  prévenues 40%  avance médiane 13.5 s  FA 0.16/km
+   test xgboost      PR-AUC 0.476  prévenues 53%  avance médiane 15.0 s  FA 0.16/km
+figure : /home/su_khalil/herald-free5gc/results/berlin/figures/fig_model_selection.png
+seuil de fonctionnement θ* = 0.75 (choisi en validation, utilisé par le NWDAF et SUMO)
+modèle lightgbm, AUC test = 0.9100699806614077, PR-AUC test = 0.470716921750385
+   θ=0.3: alertes avant 56% des dégradations, préavis brut médian 11.0 s, fausses alertes 0.20 / km
+   θ=0.5: alertes avant 65% des dégradations, préavis brut médian 11.5 s, fausses alertes 0.30 / km
+   θ=0.7: alertes avant 67% des dégradations, préavis brut médian 10.0 s, fausses alertes 0.30 / km
+   θ=0.75: alertes avant 67% des dégradations, préavis brut médian 11.0 s, fausses alertes 0.35 / km
+   dégradations en validation : 56 (20 au moins)
+
+=================== 3. rejeu des traces dans free5GC avec le NWDAF (épisodes, alerte native et capture SBI gardés) (1 min)
+   ancien rejeu rangé dans data/berlin/bench/rejeu_ancien_20261227-001939
+[00:19:40] abonné imsi-208930000000001 déjà présent : remplacement
+[00:19:40] abonné imsi-208930000000001 créé (GPSI msisdn-0900000000)
+[00:19:40] terminé. Étape suivante : bench/03_ue_up.sh
+[00:21:20] UE enregistré, session PDU uesimtun0 = 10.60.0.9
+[00:21:21] le moniteur QoS émettra depuis : upf
+[00:21:23] GTP-U observé sur N3 : les sondes traversent bien le plan utilisateur
+[00:21:25] RTT de base UPF <-> UE : 2.400 ms
+[00:21:26] table IP -> NF : /home/su_khalil/herald-free5gc/data/berlin/bench/nf_ips.json
+[00:21:26] netem prêt sur eth0 (GTP-U, port 2152) : ul=ueransim dl=upf
+[00:21:26] terminé. Étape suivante : AF (04) et NWDAF (07) dans deux terminaux, puis bench/05_subscribe.sh
+[00:21:28] AF HERALD (journal : /home/su_khalil/herald-free5gc/data/berlin/bench/af.out)
+[00:21:28] NWDAF (journal : /home/su_khalil/herald-free5gc/data/berlin/bench/nwdaf.out)
+[00:21:31] abonnement native : HTTP 201 en 0.010791 s (AF -> NEF -> UDM -> AMF)
+[00:21:31] abonnement mon-1.0 : HTTP 201 en 0.012905 s (AF -> NEF -> UDM -> AMF)
+[00:21:31] abonnement mon-0.8 : HTTP 201 en 0.010857 s (AF -> NEF -> UDM -> AMF)
+[00:21:31] abonnement mon-0.6 : HTTP 201 en 0.010183 s (AF -> NEF -> UDM -> AMF)
+[00:21:31] abonnement nwdaf : HTTP 201 en 0.009673 s (AF -> NEF -> UDM -> AMF)
+[00:21:32] canal native : corrélation 1
+[00:21:32] canal mon-1.0 : corrélation 2
+[00:21:32] canal mon-0.8 : corrélation 3
+[00:21:32] canal mon-0.6 : corrélation 4
+[00:21:32] canal nwdaf : corrélation 5
+[00:21:32] canaux écrits dans /home/su_khalil/herald-free5gc/data/berlin/bench/channels.env
+[00:21:32] abonnement NWDAF (QOS_SUSTAINABILITY) : HTTP 201
+[00:21:32] terminé. Étape suivante : bench/06_qos_monitor.sh (terminal dédié) puis bench/10_campaign.sh
+[00:21:32] moniteur QoS (journal : /home/su_khalil/herald-free5gc/data/berlin/bench/monitor.out)
+[00:21:35] capture SBI sautée (SKIP_CAPTURE=1) : on garde /home/su_khalil/herald-free5gc/data/berlin/bench/sbi.pcap
+[00:21:35] campagne d'épisodes sautée (SKIP_CAMPAIGN=1)
+[00:21:35] NWDAF prêt (modèle chargé) : rejeu des traces
+rejeu de 3 passage(s) : [1, 2, 3] ; RTT de base du banc 2.4 ms
+passage 1 rejoué (226 s) ; réponses du NWDAF : {200: 226}
+passage 2 rejoué (322 s) ; réponses du NWDAF : {200: 322}
+passage 3 rejoué (330 s) ; réponses du NWDAF : {200: 330}
+[00:37:04] processus du banc arrêtés
+397933 échanges appariés -> /home/su_khalil/herald-free5gc/data/berlin/bench/sbi_pairs.csv
+src_name dst_name proto      n    median        p95         max
+      AF      NEF http1 376931  0.784000   1.221000    6.064000
+     AMF     AUSF http2      7 11.444092  15.673804   16.067982
+     AMF      NRF http2   1310  8.285046  13.018513   20.363092
+     AMF     NSSF http2      6  0.664949   0.914872    0.949860
+     AMF      PCF http2      6  1.750112   3.373265    3.390074
+     AMF      SMF http2     25  4.815102 142.615986 3546.560049
+    AUSF      NRF http2   1303  6.201029  10.399747   18.184900
+    AUSF      UDM http2      7  5.903959   6.336260    6.371021
+     CHF      NRF http2   1299  6.881952  11.042404   16.978025
+     NEF       AF http1   1249  0.839000   1.351400   15.636000
+     NEF      NRF http2   1299  7.590055  12.676334   18.677950
+    NSSF      NRF http2   1299  6.543875  10.956144   15.619993
+     PCF      NRF http2   1299  8.440018  13.449883   22.811890
+     PCF      UDR http2     27  0.743866   1.622677    1.662016
+     SMF      AMF http2   5353  0.656128   0.943899    2.696991
+     SMF      CHF http2     12  3.745079  13.373530   15.096188
+     SMF      NRF http2   1329  7.637024  12.995386   32.670021
+     SMF      PCF http2     12  3.639579   7.086217    7.277012
+     SMF      UDM http2     12  2.524972   4.426181    5.319834
+     UDM      NRF http2   1299  7.708073  12.940836   18.142939
+     UDM      UDR http2     23  1.518965   2.471280    3.722906
+     UDR      NRF http2   1299  6.621838  11.099124   20.605087
+     UPF      NEF http1   1228  1.879000   2.959950   18.908000
+   WEBUI      NRF http2   1299  5.712986   9.348130   13.511896
+
+Maillons absents de la capture : NWDAF->AF, PCF->NEF, QOSMON->AF, UPF->SMF
+   QOSMON->AF et NWDAF->AF viennent des journaux (14_bench_summary.py) ; les autres maillons absents
+   de free5GC (ex. PCF->NEF) prennent les délais SBI groupés du même cœur, marqués comme tels.
+45019 sondes, 0.0% sans réponse
+1228 détections du moniteur ; 0.0% jamais arrivées à l'AF
+
+360 épisodes, 360 sans franchissement de l'exigence (ignorés) -> /home/su_khalil/herald-free5gc/data/berlin/bench/bench_summary.csv
+
+Alerte native LOSS_OF_CONNECTIVITY (AMF -> NEF -> AF) :
+                                 test  essais  avec_notification_native
+perte GTP-U 100 % (épisodes « loss »)     120                         0
+       UE arrêté (12_native_check.sh)       3                         0
+
+Création d'abonnement Monitoring Event (AF -> NEF -> UDM -> AMF) :
+ n  median_ms   p95_ms  max_ms
+10    10.4325 12.07475  12.905
+/home/su_khalil/herald-free5gc/bench/14_bench_summary.py:298: DtypeWarning: Columns (6: method) have mixed types. Specify dtype option on import or set low_memory=False.
+  sp = pd.read_csv(P["sbi_pairs"]) if P["sbi_pairs"].exists() else pd.DataFrame(columns=["proto"])
+
+Maillons mesurés de bout en bout (ajoutés à sbi_pairs.csv) :
+                      n     median        p95
+src_name dst_name                            
+QOSMON   AF        1228  27.501646  40.926395
+[00:49:14] mesure terminée. Suite : ./run_analysis.sh (préavis, vitesses, SUMO, figures)
+./run_berlin.sh: line 103: data/berlin/bench/nwdaf_alarms.jsonl: No such file or directory
+   alertes NWDAF enregistrées : 0
+
+ARRÊT : aucune alerte NWDAF pendant le rejeu (voir data/berlin/bench/nwdaf.out)
+(FORCE=1 ./run_berlin.sh pour continuer malgré tout ; journal : results/berlin/run_berlin_20261227-001759.log)

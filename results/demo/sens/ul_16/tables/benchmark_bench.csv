@@ -1,0 +1,4 @@
+configuration,source,param,n,warned,notice_median_s,positive
+"NEF + moniteur, seuil de garde",guard,0.6,10,1.0,0.879089762,0.6
+"NEF + moniteur, seuil de garde",guard,0.8,10,1.0,-0.0611596665,0.3
+"NEF + moniteur, seuil normal",reactive_bench,1.0,10,1.0,-0.1670988995,0.0

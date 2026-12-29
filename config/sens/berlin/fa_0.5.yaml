@@ -1,0 +1,7 @@
+# généré par 61_sensitivity.py : une seule valeur change
+extends: ../../berlin.yaml
+project:
+  data_dir: data/berlin/sens/fa_0.5
+  results_dir: results/berlin/sens/fa_0.5
+predictor:
+  fa_budget_per_km: 0.5

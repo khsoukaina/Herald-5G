@@ -1,0 +1,7 @@
+policy,monitor,seed,breach_at,breach_delta_s,monitor_alarm_by,detection_delay_s,unsafe_after_breach,unsafe_breach_undetected,hits_after_breach
+B4_herald_fleet,off,1,3000.0,2.0,,,69,69,275
+B4_herald_fleet,on,1,3000.0,2.0,SPRT,-1962.8,0,0,294
+B4_herald_fleet,off,2,3000.0,2.0,,,42,42,287
+B4_herald_fleet,on,2,3000.0,2.0,SPRT,-2164.0,0,0,309
+B4_herald_fleet,off,3,3000.0,2.0,,,27,27,194
+B4_herald_fleet,on,3,3000.0,2.0,SPRT,-2699.8,0,0,222

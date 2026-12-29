@@ -1,0 +1,838 @@
+
+=================== 0. vérifications (configuration /home/su_khalil/herald-free5gc/config/berlin.yaml) (0 min)
+   exigence : RTT ≥ 100 ms ou débit montant ≤ 8 Mbit/s
+   OK
+
+=================== 1. conversion des traces Berlin V2X (0 min)
+lignes avec une mesure d'exigence : 64% (RTT : 35%, débit montant : 29%)
+positions manquantes avant interpolation : 8.0% ; après : 0 % (trous > 120 s écartés)
+119 passages bruts ; tour de référence 17.3 km
+tronçons de 3 km les plus exposés (passages couvrant ≥ 80% du tronçon) :
+    14.3 ->  17.3 km : 11.1% des mesures dégradées, 38 passages
+    14.2 ->  17.2 km : 11.1% des mesures dégradées, 37 passages
+    14.1 ->  17.1 km : 11.0% des mesures dégradées, 37 passages
+    14.0 ->  17.0 km : 10.7% des mesures dégradées, 37 passages
+    13.9 ->  16.9 km : 10.5% des mesures dégradées, 37 passages
+    13.8 ->  16.8 km : 10.4% des mesures dégradées, 37 passages
+tronçon retenu : 14.3 -> 17.3 km (RTT ≥ 100 ms ou débit montant ≤ 8 Mbit/s : 11.1% des mesures, contre 4.7% sur tout le tour ; 38 passages)
+-> data/berlin/raw/berlin_op1.csv : 18 passages, 6,539 points ; RTT ≥ 100 ms : 0.1%, débit ≤ 8 Mbit/s : 0.4% ; passages avec RTT 8, avec débit montant 10
+-> data/berlin/raw/berlin_op2.csv : 20 passages, 6,981 points ; RTT ≥ 100 ms : 7.8%, débit ≤ 8 Mbit/s : 50.8% ; passages avec RTT 12, avec débit montant 8
+config/berlin.yaml existe déjà : non modifiée
+   data/berlin/raw/berlin_op1.csv : 18 passages, débit montant présent sur 54.8 % des points -> OK
+   data/berlin/raw/berlin_op2.csv : 20 passages, débit montant présent sur 31.1 % des points -> OK
+
+=================== 2. traces et comparaison des 5 modèles (validation sur passages réels) (0 min)
+40 passages, ligne de référence = passage 4 (3039 m)
+238 dégradations (dont 55 dans les passages de test), 61 segments de 50 m
+probabilité de dégradation par passage : moyenne 0.140, max 1.000
+persistance : T_c = 2545 s sur 52 paires (fiable)
+Choix du modèle sur les passages de validation (jamais sur le test) :
+préavis utile minimal : 3.83 s (predictor.min_lead_s = auto)
+validation : 7 passage(s), 56 dégradation(s)
+   lightgbm       PR-AUC 0.792  prévenues 73% (≥ 3.83333 s, ≤ 1 FA/km, θ=0.75)  inférence 1.53 ms
+   xgboost        PR-AUC 0.820  prévenues 64% (≥ 3.83333 s, ≤ 1 FA/km, θ=0.45)  inférence 12.49 ms
+   catboost       PR-AUC 0.826  prévenues 71% (≥ 3.83333 s, ≤ 1 FA/km, θ=0.8)  inférence 1.78 ms
+   hgb            PR-AUC 0.810  prévenues 71% (≥ 3.83333 s, ≤ 1 FA/km, θ=0.8)  inférence 18.93 ms
+   gbm            PR-AUC 0.815  prévenues 68% (≥ 3.83333 s, ≤ 1 FA/km, θ=0.85)  inférence 1.83 ms
+-> modèle retenu : lightgbm
+   test lightgbm     PR-AUC 0.471  prévenues 55%  avance médiane 14.0 s  FA 0.37/km
+   test catboost     PR-AUC 0.513  prévenues 44%  avance médiane 15.0 s  FA 0.21/km
+   test hgb          PR-AUC 0.487  prévenues 49%  avance médiane 13.0 s  FA 0.32/km
+   test gbm          PR-AUC 0.442  prévenues 40%  avance médiane 13.5 s  FA 0.16/km
+   test xgboost      PR-AUC 0.476  prévenues 53%  avance médiane 15.0 s  FA 0.16/km
+figure : /home/su_khalil/herald-free5gc/results/berlin/figures/fig_model_selection.png
+seuil de fonctionnement θ* = 0.75 (choisi en validation, utilisé par le NWDAF et SUMO)
+modèle lightgbm, AUC test = 0.9100699806614077, PR-AUC test = 0.470716921750385
+   θ=0.3: alertes avant 56% des dégradations, préavis brut médian 11.0 s, fausses alertes 0.20 / km
+   θ=0.5: alertes avant 65% des dégradations, préavis brut médian 11.5 s, fausses alertes 0.30 / km
+   θ=0.7: alertes avant 67% des dégradations, préavis brut médian 10.0 s, fausses alertes 0.30 / km
+   θ=0.75: alertes avant 67% des dégradations, préavis brut médian 11.0 s, fausses alertes 0.35 / km
+   dégradations en validation : 56 (20 au moins)
+
+=================== 3. banc free5GC complet : 360 épisodes, rejeu avec le NWDAF, alerte native (environ 3 h 30) (2 min)
+   mesures précédentes archivées : data/berlin/bench.ancien-20261227-010430
+[01:04:31] abonné imsi-208930000000001 déjà présent : remplacement
+[01:04:31] abonné imsi-208930000000001 créé (GPSI msisdn-0900000000)
+[01:04:31] terminé. Étape suivante : bench/03_ue_up.sh
+[05:41:24] UE enregistré, session PDU uesimtun0 = 10.60.0.9
+[05:41:25] le moniteur QoS émettra depuis : upf
+[05:41:27] GTP-U observé sur N3 : les sondes traversent bien le plan utilisateur
+[05:41:29] RTT de base UPF <-> UE : 1.844 ms
+[05:41:30] table IP -> NF : /home/su_khalil/herald-free5gc/data/berlin/bench/nf_ips.json
+[05:41:31] netem prêt sur eth0 (GTP-U, port 2152) : ul=ueransim dl=upf
+[05:41:31] terminé. Étape suivante : AF (04) et NWDAF (07) dans deux terminaux, puis bench/05_subscribe.sh
+[05:41:32] AF HERALD (journal : /home/su_khalil/herald-free5gc/data/berlin/bench/af.out)
+[05:41:32] NWDAF (journal : /home/su_khalil/herald-free5gc/data/berlin/bench/nwdaf.out)
+[05:41:36] abonnement native : HTTP 201 en 0.017699 s (AF -> NEF -> UDM -> AMF)
+[05:41:36] abonnement mon-1.0 : HTTP 201 en 0.020647 s (AF -> NEF -> UDM -> AMF)
+[05:41:36] abonnement mon-0.8 : HTTP 201 en 0.017877 s (AF -> NEF -> UDM -> AMF)
+[05:41:36] abonnement mon-0.6 : HTTP 201 en 0.017959 s (AF -> NEF -> UDM -> AMF)
+[05:41:36] abonnement nwdaf : HTTP 201 en 0.012127 s (AF -> NEF -> UDM -> AMF)
+[05:41:36] canal native : corrélation 1
+[05:41:36] canal mon-1.0 : corrélation 2
+[05:41:36] canal mon-0.8 : corrélation 3
+[05:41:37] canal mon-0.6 : corrélation 4
+[05:41:37] canal nwdaf : corrélation 5
+[05:41:37] canaux écrits dans /home/su_khalil/herald-free5gc/data/berlin/bench/channels.env
+[05:41:37] abonnement NWDAF (QOS_SUSTAINABILITY) : HTTP 201
+[05:41:37] terminé. Étape suivante : bench/06_qos_monitor.sh (terminal dédié) puis bench/10_campaign.sh
+[05:41:37] moniteur QoS (journal : /home/su_khalil/herald-free5gc/data/berlin/bench/monitor.out)
+[05:41:41] capture sur br-free5gc (tcp port 8000 or tcp port 9000 or tcp port 9110) -> /home/su_khalil/herald-free5gc/data/berlin/bench/sbi.pcap
+[05:41:41] charge idle : aucune
+[05:42:00] épisode 1 (idle / step / 1/30)
+[05:42:34] épisode 2 (idle / ramp / 1/30)
+[05:43:05] épisode 3 (idle / loss / 1/30)
+[05:43:33] épisode 4 (idle / step / 2/30)
+[05:44:07] épisode 5 (idle / ramp / 2/30)
+[05:44:38] épisode 6 (idle / loss / 2/30)
+[05:45:06] épisode 7 (idle / step / 3/30)
+[05:45:40] épisode 8 (idle / ramp / 3/30)
+[05:46:11] épisode 9 (idle / loss / 3/30)
+[05:46:39] épisode 10 (idle / step / 4/30)
+[05:47:14] épisode 11 (idle / ramp / 4/30)
+[05:47:44] épisode 12 (idle / loss / 4/30)
+[05:48:13] épisode 13 (idle / step / 5/30)
+[05:48:47] épisode 14 (idle / ramp / 5/30)
+[05:49:17] épisode 15 (idle / loss / 5/30)
+[05:49:46] épisode 16 (idle / step / 6/30)
+[05:50:20] épisode 17 (idle / ramp / 6/30)
+[05:50:50] épisode 18 (idle / loss / 6/30)
+[05:51:19] épisode 19 (idle / step / 7/30)
+[05:51:53] épisode 20 (idle / ramp / 7/30)
+[05:52:24] épisode 21 (idle / loss / 7/30)
+[05:52:52] épisode 22 (idle / step / 8/30)
+[05:53:26] épisode 23 (idle / ramp / 8/30)
+[05:53:57] épisode 24 (idle / loss / 8/30)
+[05:54:25] épisode 25 (idle / step / 9/30)
+[05:54:59] épisode 26 (idle / ramp / 9/30)
+[05:55:30] épisode 27 (idle / loss / 9/30)
+[05:55:58] épisode 28 (idle / step / 10/30)
+[05:56:33] épisode 29 (idle / ramp / 10/30)
+[05:57:03] épisode 30 (idle / loss / 10/30)
+[05:57:32] épisode 31 (idle / step / 11/30)
+[05:58:06] épisode 32 (idle / ramp / 11/30)
+[05:58:36] épisode 33 (idle / loss / 11/30)
+[05:59:05] épisode 34 (idle / step / 12/30)
+[05:59:39] épisode 35 (idle / ramp / 12/30)
+[06:00:09] épisode 36 (idle / loss / 12/30)
+[06:00:38] épisode 37 (idle / step / 13/30)
+[06:01:12] épisode 38 (idle / ramp / 13/30)
+[06:01:42] épisode 39 (idle / loss / 13/30)
+[06:02:11] épisode 40 (idle / step / 14/30)
+[06:02:45] épisode 41 (idle / ramp / 14/30)
+[06:03:15] épisode 42 (idle / loss / 14/30)
+[06:03:44] épisode 43 (idle / step / 15/30)
+[06:04:18] épisode 44 (idle / ramp / 15/30)
+[06:04:49] épisode 45 (idle / loss / 15/30)
+[06:05:17] épisode 46 (idle / step / 16/30)
+[06:05:51] épisode 47 (idle / ramp / 16/30)
+[06:06:22] épisode 48 (idle / loss / 16/30)
+[06:06:50] épisode 49 (idle / step / 17/30)
+[06:07:24] épisode 50 (idle / ramp / 17/30)
+[06:07:55] épisode 51 (idle / loss / 17/30)
+[06:08:23] épisode 52 (idle / step / 18/30)
+[06:08:58] épisode 53 (idle / ramp / 18/30)
+[06:09:28] épisode 54 (idle / loss / 18/30)
+[06:09:57] épisode 55 (idle / step / 19/30)
+[06:10:31] épisode 56 (idle / ramp / 19/30)
+[06:11:01] épisode 57 (idle / loss / 19/30)
+[06:11:30] épisode 58 (idle / step / 20/30)
+[06:12:04] épisode 59 (idle / ramp / 20/30)
+[06:12:34] épisode 60 (idle / loss / 20/30)
+[06:13:03] épisode 61 (idle / step / 21/30)
+[06:13:37] épisode 62 (idle / ramp / 21/30)
+[06:14:08] épisode 63 (idle / loss / 21/30)
+[06:14:36] épisode 64 (idle / step / 22/30)
+[06:15:11] épisode 65 (idle / ramp / 22/30)
+[06:15:41] épisode 66 (idle / loss / 22/30)
+[06:16:10] épisode 67 (idle / step / 23/30)
+[06:16:44] épisode 68 (idle / ramp / 23/30)
+[06:17:15] épisode 69 (idle / loss / 23/30)
+[06:17:43] épisode 70 (idle / step / 24/30)
+[06:18:17] épisode 71 (idle / ramp / 24/30)
+[06:18:48] épisode 72 (idle / loss / 24/30)
+[06:19:16] épisode 73 (idle / step / 25/30)
+[06:19:50] épisode 74 (idle / ramp / 25/30)
+[06:20:21] épisode 75 (idle / loss / 25/30)
+[06:20:49] épisode 76 (idle / step / 26/30)
+[06:21:23] épisode 77 (idle / ramp / 26/30)
+[06:21:54] épisode 78 (idle / loss / 26/30)
+[06:22:23] épisode 79 (idle / step / 27/30)
+[06:22:57] épisode 80 (idle / ramp / 27/30)
+[06:23:28] épisode 81 (idle / loss / 27/30)
+[06:23:56] épisode 82 (idle / step / 28/30)
+[06:24:31] épisode 83 (idle / ramp / 28/30)
+[06:25:01] épisode 84 (idle / loss / 28/30)
+[06:25:30] épisode 85 (idle / step / 29/30)
+[06:26:04] épisode 86 (idle / ramp / 29/30)
+[06:26:34] épisode 87 (idle / loss / 29/30)
+[06:27:03] épisode 88 (idle / step / 30/30)
+[06:27:37] épisode 89 (idle / ramp / 30/30)
+[06:28:07] épisode 90 (idle / loss / 30/30)
+[06:28:17] charge nef_50rps : bench/nef_load.sh 50
+[06:28:18] charge NEF : 50 req/s sur http://10.100.200.15:8000/3gpp-monitoring-event/v1/herald-af/subscriptions
+[06:28:41] épisode 91 (nef_50rps / step / 1/30)
+[06:29:15] épisode 92 (nef_50rps / ramp / 1/30)
+[06:29:46] épisode 93 (nef_50rps / loss / 1/30)
+[06:30:15] épisode 94 (nef_50rps / step / 2/30)
+[06:30:49] épisode 95 (nef_50rps / ramp / 2/30)
+[06:31:20] épisode 96 (nef_50rps / loss / 2/30)
+[06:31:49] épisode 97 (nef_50rps / step / 3/30)
+[06:32:23] épisode 98 (nef_50rps / ramp / 3/30)
+[06:32:54] épisode 99 (nef_50rps / loss / 3/30)
+[06:33:22] épisode 100 (nef_50rps / step / 4/30)
+[06:33:57] épisode 101 (nef_50rps / ramp / 4/30)
+[06:34:28] épisode 102 (nef_50rps / loss / 4/30)
+[06:34:56] épisode 103 (nef_50rps / step / 5/30)
+[06:35:31] épisode 104 (nef_50rps / ramp / 5/30)
+[06:36:01] épisode 105 (nef_50rps / loss / 5/30)
+[06:36:30] épisode 106 (nef_50rps / step / 6/30)
+[06:37:05] épisode 107 (nef_50rps / ramp / 6/30)
+[06:37:36] épisode 108 (nef_50rps / loss / 6/30)
+[06:38:04] épisode 109 (nef_50rps / step / 7/30)
+[06:38:39] épisode 110 (nef_50rps / ramp / 7/30)
+[06:39:10] épisode 111 (nef_50rps / loss / 7/30)
+[06:39:38] épisode 112 (nef_50rps / step / 8/30)
+[06:40:13] épisode 113 (nef_50rps / ramp / 8/30)
+[06:40:44] épisode 114 (nef_50rps / loss / 8/30)
+[06:41:12] épisode 115 (nef_50rps / step / 9/30)
+[06:41:47] épisode 116 (nef_50rps / ramp / 9/30)
+[06:42:18] épisode 117 (nef_50rps / loss / 9/30)
+[06:42:47] épisode 118 (nef_50rps / step / 10/30)
+[06:43:21] épisode 119 (nef_50rps / ramp / 10/30)
+[06:43:52] épisode 120 (nef_50rps / loss / 10/30)
+[06:44:21] épisode 121 (nef_50rps / step / 11/30)
+[06:44:55] épisode 122 (nef_50rps / ramp / 11/30)
+[06:45:26] épisode 123 (nef_50rps / loss / 11/30)
+[06:45:55] épisode 124 (nef_50rps / step / 12/30)
+[06:46:29] épisode 125 (nef_50rps / ramp / 12/30)
+[06:47:00] épisode 126 (nef_50rps / loss / 12/30)
+[06:47:29] épisode 127 (nef_50rps / step / 13/30)
+[06:48:04] épisode 128 (nef_50rps / ramp / 13/30)
+[06:48:35] épisode 129 (nef_50rps / loss / 13/30)
+[06:49:04] épisode 130 (nef_50rps / step / 14/30)
+[06:49:38] épisode 131 (nef_50rps / ramp / 14/30)
+[06:50:09] épisode 132 (nef_50rps / loss / 14/30)
+[06:50:38] épisode 133 (nef_50rps / step / 15/30)
+[06:51:13] épisode 134 (nef_50rps / ramp / 15/30)
+[06:51:44] épisode 135 (nef_50rps / loss / 15/30)
+[06:52:13] épisode 136 (nef_50rps / step / 16/30)
+[06:52:48] épisode 137 (nef_50rps / ramp / 16/30)
+[06:53:19] épisode 138 (nef_50rps / loss / 16/30)
+[06:53:48] épisode 139 (nef_50rps / step / 17/30)
+[06:54:22] épisode 140 (nef_50rps / ramp / 17/30)
+[06:54:53] épisode 141 (nef_50rps / loss / 17/30)
+[06:55:22] épisode 142 (nef_50rps / step / 18/30)
+[06:55:57] épisode 143 (nef_50rps / ramp / 18/30)
+[06:56:28] épisode 144 (nef_50rps / loss / 18/30)
+[06:56:56] épisode 145 (nef_50rps / step / 19/30)
+[06:57:31] épisode 146 (nef_50rps / ramp / 19/30)
+[06:58:02] épisode 147 (nef_50rps / loss / 19/30)
+[06:58:31] épisode 148 (nef_50rps / step / 20/30)
+[06:59:06] épisode 149 (nef_50rps / ramp / 20/30)
+[06:59:36] épisode 150 (nef_50rps / loss / 20/30)
+[07:00:05] épisode 151 (nef_50rps / step / 21/30)
+[07:00:40] épisode 152 (nef_50rps / ramp / 21/30)
+[07:01:11] épisode 153 (nef_50rps / loss / 21/30)
+[07:01:40] épisode 154 (nef_50rps / step / 22/30)
+[07:02:15] épisode 155 (nef_50rps / ramp / 22/30)
+[07:02:46] épisode 156 (nef_50rps / loss / 22/30)
+[07:03:15] épisode 157 (nef_50rps / step / 23/30)
+[07:03:50] épisode 158 (nef_50rps / ramp / 23/30)
+[07:04:21] épisode 159 (nef_50rps / loss / 23/30)
+[07:04:49] épisode 160 (nef_50rps / step / 24/30)
+[07:05:25] épisode 161 (nef_50rps / ramp / 24/30)
+[07:05:55] épisode 162 (nef_50rps / loss / 24/30)
+[07:06:24] épisode 163 (nef_50rps / step / 25/30)
+[07:06:59] épisode 164 (nef_50rps / ramp / 25/30)
+[07:07:30] épisode 165 (nef_50rps / loss / 25/30)
+[07:07:59] épisode 166 (nef_50rps / step / 26/30)
+[07:08:34] épisode 167 (nef_50rps / ramp / 26/30)
+[07:09:05] épisode 168 (nef_50rps / loss / 26/30)
+[07:09:34] épisode 169 (nef_50rps / step / 27/30)
+[07:10:09] épisode 170 (nef_50rps / ramp / 27/30)
+[07:10:40] épisode 171 (nef_50rps / loss / 27/30)
+[07:11:09] épisode 172 (nef_50rps / step / 28/30)
+[07:11:44] épisode 173 (nef_50rps / ramp / 28/30)
+[07:12:15] épisode 174 (nef_50rps / loss / 28/30)
+[07:12:44] épisode 175 (nef_50rps / step / 29/30)
+[07:13:20] épisode 176 (nef_50rps / ramp / 29/30)
+[07:13:50] épisode 177 (nef_50rps / loss / 29/30)
+[07:14:19] épisode 178 (nef_50rps / step / 30/30)
+[07:14:55] épisode 179 (nef_50rps / ramp / 30/30)
+[07:15:25] épisode 180 (nef_50rps / loss / 30/30)
+[07:15:35] charge nef_200rps : bench/nef_load.sh 200
+[07:15:35] charge NEF : 200 req/s sur http://10.100.200.15:8000/3gpp-monitoring-event/v1/herald-af/subscriptions
+[07:15:59] épisode 181 (nef_200rps / step / 1/30)
+[07:16:35] épisode 182 (nef_200rps / ramp / 1/30)
+[07:17:06] épisode 183 (nef_200rps / loss / 1/30)
+[07:17:34] épisode 184 (nef_200rps / step / 2/30)
+[07:18:10] épisode 185 (nef_200rps / ramp / 2/30)
+[07:18:41] épisode 186 (nef_200rps / loss / 2/30)
+[07:19:10] épisode 187 (nef_200rps / step / 3/30)
+[07:19:45] épisode 188 (nef_200rps / ramp / 3/30)
+[07:20:16] épisode 189 (nef_200rps / loss / 3/30)
+[07:20:45] épisode 190 (nef_200rps / step / 4/30)
+[07:21:20] épisode 191 (nef_200rps / ramp / 4/30)
+[07:21:51] épisode 192 (nef_200rps / loss / 4/30)
+[07:22:20] épisode 193 (nef_200rps / step / 5/30)
+[07:22:55] épisode 194 (nef_200rps / ramp / 5/30)
+[07:23:26] épisode 195 (nef_200rps / loss / 5/30)
+[07:23:55] épisode 196 (nef_200rps / step / 6/30)
+[07:24:31] épisode 197 (nef_200rps / ramp / 6/30)
+[07:25:01] épisode 198 (nef_200rps / loss / 6/30)
+[07:25:30] épisode 199 (nef_200rps / step / 7/30)
+[07:26:06] épisode 200 (nef_200rps / ramp / 7/30)
+[07:26:36] épisode 201 (nef_200rps / loss / 7/30)
+[07:27:05] épisode 202 (nef_200rps / step / 8/30)
+[07:27:42] épisode 203 (nef_200rps / ramp / 8/30)
+[07:28:12] épisode 204 (nef_200rps / loss / 8/30)
+[07:28:41] épisode 205 (nef_200rps / step / 9/30)
+[07:29:17] épisode 206 (nef_200rps / ramp / 9/30)
+[07:29:48] épisode 207 (nef_200rps / loss / 9/30)
+[07:30:16] épisode 208 (nef_200rps / step / 10/30)
+[07:30:52] épisode 209 (nef_200rps / ramp / 10/30)
+[07:31:23] épisode 210 (nef_200rps / loss / 10/30)
+[07:31:52] épisode 211 (nef_200rps / step / 11/30)
+[07:32:27] épisode 212 (nef_200rps / ramp / 11/30)
+[07:32:58] épisode 213 (nef_200rps / loss / 11/30)
+[07:33:27] épisode 214 (nef_200rps / step / 12/30)
+[07:34:03] épisode 215 (nef_200rps / ramp / 12/30)
+[07:34:34] épisode 216 (nef_200rps / loss / 12/30)
+[07:35:03] épisode 217 (nef_200rps / step / 13/30)
+[07:35:39] épisode 218 (nef_200rps / ramp / 13/30)
+[07:36:10] épisode 219 (nef_200rps / loss / 13/30)
+[07:36:38] épisode 220 (nef_200rps / step / 14/30)
+[07:37:14] épisode 221 (nef_200rps / ramp / 14/30)
+[07:37:45] épisode 222 (nef_200rps / loss / 14/30)
+[07:38:14] épisode 223 (nef_200rps / step / 15/30)
+[07:38:50] épisode 224 (nef_200rps / ramp / 15/30)
+[07:39:21] épisode 225 (nef_200rps / loss / 15/30)
+[07:39:50] épisode 226 (nef_200rps / step / 16/30)
+[07:40:26] épisode 227 (nef_200rps / ramp / 16/30)
+[07:40:57] épisode 228 (nef_200rps / loss / 16/30)
+[07:41:26] épisode 229 (nef_200rps / step / 17/30)
+[07:42:02] épisode 230 (nef_200rps / ramp / 17/30)
+[07:42:33] épisode 231 (nef_200rps / loss / 17/30)
+[07:43:02] épisode 232 (nef_200rps / step / 18/30)
+[07:43:38] épisode 233 (nef_200rps / ramp / 18/30)
+[07:44:09] épisode 234 (nef_200rps / loss / 18/30)
+[07:44:37] épisode 235 (nef_200rps / step / 19/30)
+[07:45:14] épisode 236 (nef_200rps / ramp / 19/30)
+[07:45:45] épisode 237 (nef_200rps / loss / 19/30)
+[07:46:14] épisode 238 (nef_200rps / step / 20/30)
+[07:46:50] épisode 239 (nef_200rps / ramp / 20/30)
+[07:47:21] épisode 240 (nef_200rps / loss / 20/30)
+[07:47:50] épisode 241 (nef_200rps / step / 21/30)
+[07:48:26] épisode 242 (nef_200rps / ramp / 21/30)
+[07:48:57] épisode 243 (nef_200rps / loss / 21/30)
+[07:49:26] épisode 244 (nef_200rps / step / 22/30)
+[07:50:03] épisode 245 (nef_200rps / ramp / 22/30)
+[07:50:34] épisode 246 (nef_200rps / loss / 22/30)
+[07:51:02] épisode 247 (nef_200rps / step / 23/30)
+[07:51:39] épisode 248 (nef_200rps / ramp / 23/30)
+[07:52:09] épisode 249 (nef_200rps / loss / 23/30)
+[07:52:38] épisode 250 (nef_200rps / step / 24/30)
+[07:53:15] épisode 251 (nef_200rps / ramp / 24/30)
+[07:53:45] épisode 252 (nef_200rps / loss / 24/30)
+[07:54:14] épisode 253 (nef_200rps / step / 25/30)
+[07:54:51] épisode 254 (nef_200rps / ramp / 25/30)
+[07:55:21] épisode 255 (nef_200rps / loss / 25/30)
+[07:55:50] épisode 256 (nef_200rps / step / 26/30)
+[07:56:27] épisode 257 (nef_200rps / ramp / 26/30)
+[07:56:58] épisode 258 (nef_200rps / loss / 26/30)
+[07:57:27] épisode 259 (nef_200rps / step / 27/30)
+[07:58:03] épisode 260 (nef_200rps / ramp / 27/30)
+[07:58:34] épisode 261 (nef_200rps / loss / 27/30)
+[07:59:03] épisode 262 (nef_200rps / step / 28/30)
+[07:59:39] épisode 263 (nef_200rps / ramp / 28/30)
+[08:00:09] épisode 264 (nef_200rps / loss / 28/30)
+[08:00:38] épisode 265 (nef_200rps / step / 29/30)
+[08:01:15] épisode 266 (nef_200rps / ramp / 29/30)
+[08:01:45] épisode 267 (nef_200rps / loss / 29/30)
+[08:02:14] épisode 268 (nef_200rps / step / 30/30)
+[08:02:51] épisode 269 (nef_200rps / ramp / 30/30)
+[08:03:22] épisode 270 (nef_200rps / loss / 30/30)
+[08:03:32] charge nef_500rps : bench/nef_load.sh 500
+[08:03:32] charge NEF : 500 req/s sur http://10.100.200.15:8000/3gpp-monitoring-event/v1/herald-af/subscriptions
+[08:03:56] épisode 271 (nef_500rps / step / 1/30)
+[08:04:32] épisode 272 (nef_500rps / ramp / 1/30)
+[08:05:02] épisode 273 (nef_500rps / loss / 1/30)
+[08:05:31] épisode 274 (nef_500rps / step / 2/30)
+[08:06:07] épisode 275 (nef_500rps / ramp / 2/30)
+[08:06:38] épisode 276 (nef_500rps / loss / 2/30)
+[08:07:07] épisode 277 (nef_500rps / step / 3/30)
+[08:07:43] épisode 278 (nef_500rps / ramp / 3/30)
+[08:08:14] épisode 279 (nef_500rps / loss / 3/30)
+[08:08:43] épisode 280 (nef_500rps / step / 4/30)
+[08:09:19] épisode 281 (nef_500rps / ramp / 4/30)
+[08:09:49] épisode 282 (nef_500rps / loss / 4/30)
+[08:10:18] épisode 283 (nef_500rps / step / 5/30)
+[08:10:54] épisode 284 (nef_500rps / ramp / 5/30)
+[08:11:25] épisode 285 (nef_500rps / loss / 5/30)
+[08:11:54] épisode 286 (nef_500rps / step / 6/30)
+[08:12:30] épisode 287 (nef_500rps / ramp / 6/30)
+[08:13:00] épisode 288 (nef_500rps / loss / 6/30)
+[08:13:29] épisode 289 (nef_500rps / step / 7/30)
+[08:14:05] épisode 290 (nef_500rps / ramp / 7/30)
+[08:14:36] épisode 291 (nef_500rps / loss / 7/30)
+[08:15:05] épisode 292 (nef_500rps / step / 8/30)
+[08:15:43] épisode 293 (nef_500rps / ramp / 8/30)
+[08:16:14] épisode 294 (nef_500rps / loss / 8/30)
+[08:16:43] épisode 295 (nef_500rps / step / 9/30)
+[08:17:20] épisode 296 (nef_500rps / ramp / 9/30)
+[08:17:51] épisode 297 (nef_500rps / loss / 9/30)
+[08:18:20] épisode 298 (nef_500rps / step / 10/30)
+[08:18:56] épisode 299 (nef_500rps / ramp / 10/30)
+[08:19:26] épisode 300 (nef_500rps / loss / 10/30)
+[08:19:55] épisode 301 (nef_500rps / step / 11/30)
+[08:20:31] épisode 302 (nef_500rps / ramp / 11/30)
+[08:21:02] épisode 303 (nef_500rps / loss / 11/30)
+[08:21:31] épisode 304 (nef_500rps / step / 12/30)
+[08:22:07] épisode 305 (nef_500rps / ramp / 12/30)
+[08:22:38] épisode 306 (nef_500rps / loss / 12/30)
+[08:23:07] épisode 307 (nef_500rps / step / 13/30)
+[08:23:43] épisode 308 (nef_500rps / ramp / 13/30)
+[08:24:14] épisode 309 (nef_500rps / loss / 13/30)
+[08:24:43] épisode 310 (nef_500rps / step / 14/30)
+[08:25:20] épisode 311 (nef_500rps / ramp / 14/30)
+[08:25:51] épisode 312 (nef_500rps / loss / 14/30)
+[08:26:19] épisode 313 (nef_500rps / step / 15/30)
+[08:26:56] épisode 314 (nef_500rps / ramp / 15/30)
+[08:27:27] épisode 315 (nef_500rps / loss / 15/30)
+[08:27:56] épisode 316 (nef_500rps / step / 16/30)
+[08:28:32] épisode 317 (nef_500rps / ramp / 16/30)
+[08:29:03] épisode 318 (nef_500rps / loss / 16/30)
+[08:29:32] épisode 319 (nef_500rps / step / 17/30)
+[08:30:09] épisode 320 (nef_500rps / ramp / 17/30)
+[08:30:40] épisode 321 (nef_500rps / loss / 17/30)
+[08:31:09] épisode 322 (nef_500rps / step / 18/30)
+[08:31:45] épisode 323 (nef_500rps / ramp / 18/30)
+[08:32:16] épisode 324 (nef_500rps / loss / 18/30)
+[08:32:45] épisode 325 (nef_500rps / step / 19/30)
+[08:33:21] épisode 326 (nef_500rps / ramp / 19/30)
+[08:33:52] épisode 327 (nef_500rps / loss / 19/30)
+[08:34:21] épisode 328 (nef_500rps / step / 20/30)
+[08:34:57] épisode 329 (nef_500rps / ramp / 20/30)
+[08:35:28] épisode 330 (nef_500rps / loss / 20/30)
+[08:35:57] épisode 331 (nef_500rps / step / 21/30)
+[08:36:33] épisode 332 (nef_500rps / ramp / 21/30)
+[08:37:04] épisode 333 (nef_500rps / loss / 21/30)
+[08:37:33] épisode 334 (nef_500rps / step / 22/30)
+[08:38:09] épisode 335 (nef_500rps / ramp / 22/30)
+[08:38:40] épisode 336 (nef_500rps / loss / 22/30)
+[08:39:09] épisode 337 (nef_500rps / step / 23/30)
+[08:39:45] épisode 338 (nef_500rps / ramp / 23/30)
+[08:40:16] épisode 339 (nef_500rps / loss / 23/30)
+[08:40:45] épisode 340 (nef_500rps / step / 24/30)
+[08:41:21] épisode 341 (nef_500rps / ramp / 24/30)
+[08:41:52] épisode 342 (nef_500rps / loss / 24/30)
+[08:42:21] épisode 343 (nef_500rps / step / 25/30)
+[08:42:57] épisode 344 (nef_500rps / ramp / 25/30)
+[08:43:28] épisode 345 (nef_500rps / loss / 25/30)
+[08:43:57] épisode 346 (nef_500rps / step / 26/30)
+[08:44:33] épisode 347 (nef_500rps / ramp / 26/30)
+[08:45:04] épisode 348 (nef_500rps / loss / 26/30)
+[08:45:33] épisode 349 (nef_500rps / step / 27/30)
+[08:46:09] épisode 350 (nef_500rps / ramp / 27/30)
+[08:46:40] épisode 351 (nef_500rps / loss / 27/30)
+[08:47:09] épisode 352 (nef_500rps / step / 28/30)
+[08:47:45] épisode 353 (nef_500rps / ramp / 28/30)
+[08:48:16] épisode 354 (nef_500rps / loss / 28/30)
+[08:48:45] épisode 355 (nef_500rps / step / 29/30)
+[08:49:21] épisode 356 (nef_500rps / ramp / 29/30)
+[08:49:52] épisode 357 (nef_500rps / loss / 29/30)
+[08:50:21] épisode 358 (nef_500rps / step / 30/30)
+[08:50:58] épisode 359 (nef_500rps / ramp / 30/30)
+[08:51:29] épisode 360 (nef_500rps / loss / 30/30)
+[08:51:39] campagne terminée : /home/su_khalil/herald-free5gc/data/berlin/bench/episodes.csv
+[08:51:39] campagne arrêtée ; netem remis à zéro
+[08:51:39] NWDAF prêt (modèle chargé) : rejeu des traces
+passages de test choisis (les plus dégradés) : 33 (15 dégradations), 31 (14 dégradations), 21 (10 dégradations)
+rejeu de 3 passage(s) : [33, 31, 21] ; RTT de base du banc 1.8 ms
+passage 33 rejoué (309 s) ; réponses du NWDAF : {200: 309}
+passage 31 rejoué (330 s) ; réponses du NWDAF : {200: 330}
+passage 21 rejoué (268 s) ; réponses du NWDAF : {200: 268}
+[09:07:37] essai 1 : arrêt de l'UE pendant 120 s
+[09:09:37] notifications natives reçues : 0
+[09:09:48] essai 2 : arrêt de l'UE pendant 120 s
+[09:11:48] notifications natives reçues : 0
+[09:12:00] essai 3 : arrêt de l'UE pendant 120 s
+[09:14:00] notifications natives reçues : 0
+[09:14:11] résultat : /home/su_khalil/herald-free5gc/data/berlin/bench/native_check.csv
+[09:14:13] processus du banc arrêtés
+381607 échanges appariés -> /home/su_khalil/herald-free5gc/data/berlin/bench/sbi_pairs.csv
+src_name dst_name proto      n    median        p95         max
+      AF      NEF http1 361011  0.943000   1.457000   12.214000
+     AMF     AUSF http2      7 13.093948  24.622893   26.304960
+     AMF      NRF http2   1287  8.691072  14.220548   20.913839
+     AMF     NSSF http2      6  0.981927   1.225173    1.236916
+     AMF      PCF http2      6  1.919866   5.347252    5.959034
+     AMF      SMF http2     25  4.329205 155.401993 3899.689198
+    AUSF      NRF http2   1280  6.837964  10.766220   15.876055
+    AUSF      UDM http2      7  7.571936  11.900949   13.565063
+     CHF      NRF http2   1275  7.249117  11.765814   18.811226
+     NEF       AF http1   1167  0.921000   1.442400    4.600000
+     NEF      NRF http2   1276  8.085132  13.059735   22.673845
+    NSSF      NRF http2   1276  6.945968  11.037827   14.869928
+     PCF      NRF http2   1276  9.018540  14.514744   39.340973
+     PCF      UDR http2     27  0.931025   2.756190    3.458977
+     SMF      AMF http2   5337  0.674009   1.138163   13.478041
+     SMF      CHF http2     12  5.662560  16.841435   17.627954
+     SMF      NRF http2   1306  8.319974  12.967527   22.283077
+     SMF      PCF http2     12  5.138636  15.100086   17.292976
+     SMF      UDM http2     12  3.236055   5.080390    5.220175
+     UDM      NRF http2   1276  8.168459  13.048232   18.495083
+     UDM      UDR http2     23  1.603842   4.499102    5.441904
+     UDR      NRF http2   1276  6.996989  11.283100   19.103050
+     UPF      NEF http1   1151  2.075000   3.191500    6.675000
+   WEBUI      NRF http2   1276  5.904555   9.481072   15.520096
+
+Maillons absents de la capture : NWDAF->AF, PCF->NEF, QOSMON->AF, UPF->SMF
+   QOSMON->AF et NWDAF->AF viennent des journaux (14_bench_summary.py) ; les autres maillons absents
+   de free5GC (ex. PCF->NEF) prennent les délais SBI groupés du même cœur, marqués comme tels.
+607731 sondes, 14.6% sans réponse
+1151 détections du moniteur ; 0.0% jamais arrivées à l'AF
+16 alertes NWDAF ; 0.0% jamais arrivées à l'AF
+
+360 épisodes, 0 sans franchissement de l'exigence (ignorés) -> /home/su_khalil/herald-free5gc/data/berlin/bench/bench_summary.csv
+
+Préavis mesuré sur le banc (ms ; négatif = alerte après la dégradation) :
+  source  fraction       load profile  n  delivered  notice_median_ms  notice_p05_ms  det_median_ms  fwd_median_ms  fwd_p95_ms  nef_median_ms  nef_p95_ms
+emulated       0.6       idle    loss 30        1.0       -126.031794    -128.120677     104.924032      20.683845   23.581993      11.262114   13.218591
+emulated       0.6       idle    ramp 30        1.0       1294.304193    1210.103854     112.127616      21.093218   27.551505      11.482485   15.333146
+emulated       0.6       idle    step 30        1.0       -126.252389    -129.015113     105.435136      20.574261   23.714252      11.783549   14.057546
+emulated       0.6 nef_200rps    loss 30        1.0       -137.942238    -145.079814     105.053056      32.666436   40.199470      17.371262   22.135384
+emulated       0.6 nef_200rps    ramp 30        1.0       1438.168232    1342.687504     107.409024      34.769637   42.674585      18.898696   23.317125
+emulated       0.6 nef_200rps    step 30        1.0       -142.508072    -150.372730     106.057344      36.224958   44.527137      19.216068   23.174328
+emulated       0.6 nef_500rps    loss 30        1.0       -141.077773    -149.623011     105.044864      36.258047   43.834577      18.927465   24.307959
+emulated       0.6 nef_500rps    ramp 30        1.0       1437.854454    1373.461532     107.015936      34.872287   45.801745      19.104103   25.264311
+emulated       0.6 nef_500rps    step 30        1.0       -142.966491    -151.022263     106.078464      36.233321   45.955345      18.769855   26.614133
+emulated       0.6  nef_50rps    loss 30        1.0       -133.236751    -140.241490     105.051904      26.567101   36.112194      14.643207   19.705514
+emulated       0.6  nef_50rps    ramp 30        1.0       1382.567967    1280.933027     111.690496      29.346070   39.970798      16.288049   23.522945
+emulated       0.6  nef_50rps    step 30        1.0       -132.553105    -146.033328     105.689984      26.829948   38.091248      14.344509   20.972892
+emulated       0.8       idle    loss 30        1.0       -146.867155    -149.210225     125.921408      20.341007   23.714551      11.221056   13.552366
+emulated       0.8       idle    ramp 30        1.0        618.914331     522.083192     124.748032      21.280737   30.096880      11.649213   16.787435
+emulated       0.8       idle    step 30        1.0       -147.633431    -150.761923     126.844544      20.551019   24.048266      11.325651   13.679877
+emulated       0.8 nef_200rps    loss 30        1.0       -161.031787    -169.723504     126.945536      34.157036   42.880173      17.956791   23.840115
+emulated       0.8 nef_200rps    ramp 30        1.0        657.912306     575.816514     124.843776      34.222094   41.538838      18.032857   23.077920
+emulated       0.8 nef_200rps    step 30        1.0       -165.471758    -176.937194     127.484032      38.272493   50.912464      20.598219   29.240578
+emulated       0.8 nef_500rps    loss 30        1.0       -163.015545    -170.454671     126.988032      36.364665   44.062466      18.914932   24.793538
+emulated       0.8 nef_500rps    ramp 30        1.0        639.410890     604.960527     124.427904      35.391299   45.645517      18.980895   24.821004
+emulated       0.8 nef_500rps    step 30        1.0       -165.180619    -172.917978     127.332352      37.471395   45.607937      19.879183   25.833532
+emulated       0.8  nef_50rps    loss 30        1.0       -155.115175    -164.217970     126.968576      27.929035   39.218994      15.441641   21.699956
+emulated       0.8  nef_50rps    ramp 30        1.0        664.198752     547.638200     124.725504      28.921988   37.603498      15.410667   20.639651
+emulated       0.8  nef_50rps    step 30        1.0       -155.396795    -169.040440     127.191552      27.115311   42.188907      14.653061   23.982377
+emulated       1.0       idle    loss 30        1.0       -168.497031    -170.731626     147.047936      20.965542   23.424919      11.270520   12.591316
+emulated       1.0       idle    ramp 30        1.0       -171.787126    -177.800616     151.255296      20.476297   27.078294      11.602685   14.892149
+emulated       1.0       idle    step 30        1.0       -169.613774    -173.885613     147.983360      21.090134   25.958701      11.811420   14.835979
+emulated       1.0 nef_200rps    loss 30        1.0       -181.554064    -188.605031     147.977600      34.276933   41.892828      17.783219   23.050724
+emulated       1.0 nef_200rps    ramp 30        1.0       -179.883055    -186.977600     143.246080      33.200354   39.133720      17.619919   20.520640
+emulated       1.0 nef_200rps    step 30        1.0       -187.349151    -191.306681     148.867456      37.625381   42.906981      19.813409   23.448932
+emulated       1.0 nef_500rps    loss 30        1.0       -184.239976    -189.300214     147.991936      36.340569   42.915471      18.482276   22.152873
+emulated       1.0 nef_500rps    ramp 30        1.0       -179.014976    -188.224430     142.485376      35.426869   44.535095      18.467534   22.540247
+emulated       1.0 nef_500rps    step 30        1.0       -186.170255    -189.996232     148.829056      37.234842   41.903993      19.404553   23.339520
+emulated       1.0  nef_50rps    loss 30        1.0       -176.292239    -187.809877     148.039936      27.549437   39.910509      15.142304   21.800959
+emulated       1.0  nef_50rps    ramp 30        1.0       -174.295260    -183.683448     150.108928      26.139466   33.624814      14.063458   17.683242
+emulated       1.0  nef_50rps    step 30        1.0       -177.250442    -190.359890     148.725632      29.857216   40.504313      15.704726   21.246769
+
+Alerte native LOSS_OF_CONNECTIVITY (AMF -> NEF -> AF) :
+                                 test  essais  avec_notification_native
+perte GTP-U 100 % (épisodes « loss »)     120                         0
+       UE arrêté (12_native_check.sh)       3                         0
+
+Création d'abonnement Monitoring Event (AF -> NEF -> UDM -> AMF) :
+ n  median_ms  p95_ms  max_ms
+ 5     17.877 20.1094  20.647
+
+Rejeu : 15 dégradation(s) par passage, 3 passage(s)
+          source  param  n   warned    median       p05  positive
+           guard   0.60 15 1.000000 -0.062651 -3.700295  0.400000
+           guard   0.80 15 1.000000 -0.147060 -0.741377  0.200000
+predictive_bench   0.75 15 0.533333 -1.565563 -6.960073  0.133333
+  reactive_bench   1.00 15 1.000000 -0.169851 -0.198230  0.000000
+/home/su_khalil/herald-free5gc/bench/14_bench_summary.py:302: DtypeWarning: Columns (6: method) have mixed types. Specify dtype option on import or set low_memory=False.
+  sp = pd.read_csv(P["sbi_pairs"]) if P["sbi_pairs"].exists() else pd.DataFrame(columns=["proto"])
+
+Maillons mesurés de bout en bout (ajoutés à sbi_pairs.csv) :
+                      n     median        p95
+src_name dst_name                            
+NWDAF    AF          16  40.240375  66.655398
+QOSMON   AF        1151  30.817618  42.544333
+[09:30:13] mesure terminée. Suite : ./run_analysis.sh (préavis, vitesses, SUMO, figures)
+   alertes NWDAF enregistrées : 16
+
+=================== 4. préavis, vitesses, SUMO, benchmark, efficacité égale, vérification (507 min)
+
+=================== 0. configuration : /home/su_khalil/herald-free5gc/config/berlin.yaml (journal complet : results/berlin/e2e_20261227-093013.log) (0 min)
+   trace OK : data/berlin/raw/berlin_op1.csv
+   trace OK : data/berlin/raw/berlin_op2.csv
+   module OK : sklearn
+   module OK : lightgbm
+   module OK : xgboost
+   module OK : catboost
+   module OK : traci
+   module OK : sumolib
+
+=================== 3. préavis, vitesses, SUMO, benchmark, figures (0 min)
+== configuration : /home/su_khalil/herald-free5gc/config/berlin.yaml
+/home/su_khalil/herald-free5gc/30_compose_notice.py:77: DtypeWarning: Columns (6: method) have mixed types. Specify dtype option on import or set low_memory=False.
+  sbi = pd.read_csv(P["sbi_pairs"]) if P["sbi_pairs"].exists() else None
+55 dégradations, 385 échantillons de préavis -> /home/su_khalil/herald-free5gc/data/berlin/notice/notice_samples.parquet
+                                               median       p05  no_warning
+source     param provenance                                                
+guard      0.60  traces + banc émulé + SBI  -0.125273 -0.146612    0.000000
+           0.80  traces + banc émulé + SBI  -0.148705 -0.165032    0.000000
+predictive 0.30  prédicteur + SBI           10.960321  1.457094    0.436364
+           0.50  prédicteur + SBI           11.434489  0.959579    0.345455
+           0.70  prédicteur + SBI            9.962733  0.959510    0.327273
+           0.75  prédicteur + SBI           10.957867  0.960233    0.327273
+reactive   1.00  banc émulé + SBI           -0.158960 -0.170215    0.000000
+          policy  v_cap_mean  v_cap_min  lap_time_free_s  planned_risk_per_lap
+S0_aucune_alerte    7.000000        7.0       434.211279                   NaN
+    S2_nef_garde    3.393443        2.0      1219.925565              0.000000
+         B0_full    7.000000        7.0       434.211279                   NaN
+      B1_prudent    2.000000        2.0      1519.739477                   NaN
+      B2_latency    6.236014        2.0       589.862440                   NaN
+       B3_herald    3.393443        2.0      1219.925565              0.000000
+     B3u_uniform    2.000000        2.0      1519.739477              0.008893
+ B4_herald_fleet    3.885246        2.0      1112.782708              0.009507
+
+(temps de tour « libre » = Σ longueur / plafond, sans dégradation ni alerte ; le vrai temps vient de 41/42)
+Success.
+réseau SUMO : /home/su_khalil/herald-free5gc/data/berlin/sumo/line.net.xml  (tour 3039 m, ligne des traces 3039 m, échelle 1.000)
+pour le voir : sumo-gui -n /home/su_khalil/herald-free5gc/data/berlin/sumo/line.net.xml
+84 simulations, 2 en parallèle
+[1/84] ok {'policy': 'B0_full', 'seed': 1, 'rho': 0.01, 'headway': 300} 
+[2/84] ok {'policy': 'B1_prudent', 'seed': 1, 'rho': 0.01, 'headway': 300} 
+[3/84] ok {'policy': 'B2_latency', 'seed': 1, 'latency_ref': 0.1, 'rho': 0.01, 'headway': 300} 
+[4/84] ok {'policy': 'B2_latency', 'seed': 1, 'latency_ref': 0.2, 'rho': 0.01, 'headway': 300} 
+[5/84] ok {'policy': 'B2_latency', 'seed': 1, 'latency_ref': 0.4, 'rho': 0.01, 'headway': 300} 
+[6/84] ok {'policy': 'B3_herald', 'seed': 1, 'rho': 0.001, 'headway': 300} 
+[7/84] ok {'policy': 'B3u_uniform', 'seed': 1, 'rho': 0.001, 'headway': 300} 
+[8/84] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 0.001, 'headway': 300} 
+[9/84] ok {'policy': 'B3_herald', 'seed': 1, 'rho': 0.003, 'headway': 300} 
+[10/84] ok {'policy': 'B3u_uniform', 'seed': 1, 'rho': 0.003, 'headway': 300} 
+[11/84] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 0.003, 'headway': 300} 
+[12/84] ok {'policy': 'B3_herald', 'seed': 1, 'rho': 0.01, 'headway': 300} 
+[13/84] ok {'policy': 'B3u_uniform', 'seed': 1, 'rho': 0.01, 'headway': 300} 
+[14/84] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 0.01, 'headway': 300} 
+[15/84] ok {'policy': 'B3_herald', 'seed': 1, 'rho': 0.03, 'headway': 300} 
+[16/84] ok {'policy': 'B3u_uniform', 'seed': 1, 'rho': 0.03, 'headway': 300} 
+[17/84] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 0.03, 'headway': 300} 
+[18/84] ok {'policy': 'B3_herald', 'seed': 1, 'rho': 0.1, 'headway': 300} 
+[19/84] ok {'policy': 'B3u_uniform', 'seed': 1, 'rho': 0.1, 'headway': 300} 
+[20/84] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 0.1, 'headway': 300} 
+[21/84] ok {'policy': 'B3_herald', 'seed': 1, 'rho': 0.01, 'headway': 120} 
+[22/84] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 0.01, 'headway': 120} 
+[23/84] ok {'policy': 'B3_herald', 'seed': 1, 'rho': 0.01, 'headway': 600} 
+[24/84] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 0.01, 'headway': 600} 
+[25/84] ok {'policy': 'B3_herald', 'seed': 1, 'rho': 0.01, 'headway': 900} 
+[26/84] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 0.01, 'headway': 900} 
+[27/84] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 0.01, 'headway': 300, 'breach_at': 3000, 'breach_delta': 2.0, 'monitor': 'on'} 
+[28/84] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 0.01, 'headway': 300, 'breach_at': 3000, 'breach_delta': 2.0, 'monitor': 'off'} 
+[29/84] ok {'policy': 'B0_full', 'seed': 2, 'rho': 0.01, 'headway': 300} 
+[30/84] ok {'policy': 'B1_prudent', 'seed': 2, 'rho': 0.01, 'headway': 300} 
+[31/84] ok {'policy': 'B2_latency', 'seed': 2, 'latency_ref': 0.1, 'rho': 0.01, 'headway': 300} 
+[32/84] ok {'policy': 'B2_latency', 'seed': 2, 'latency_ref': 0.2, 'rho': 0.01, 'headway': 300} 
+[33/84] ok {'policy': 'B2_latency', 'seed': 2, 'latency_ref': 0.4, 'rho': 0.01, 'headway': 300} 
+[34/84] ok {'policy': 'B3_herald', 'seed': 2, 'rho': 0.001, 'headway': 300} 
+[35/84] ok {'policy': 'B3u_uniform', 'seed': 2, 'rho': 0.001, 'headway': 300} 
+[36/84] ok {'policy': 'B4_herald_fleet', 'seed': 2, 'rho': 0.001, 'headway': 300} 
+[37/84] ok {'policy': 'B3_herald', 'seed': 2, 'rho': 0.003, 'headway': 300} 
+[38/84] ok {'policy': 'B3u_uniform', 'seed': 2, 'rho': 0.003, 'headway': 300} 
+[39/84] ok {'policy': 'B4_herald_fleet', 'seed': 2, 'rho': 0.003, 'headway': 300} 
+[40/84] ok {'policy': 'B3_herald', 'seed': 2, 'rho': 0.01, 'headway': 300} 
+[41/84] ok {'policy': 'B3u_uniform', 'seed': 2, 'rho': 0.01, 'headway': 300} 
+[42/84] ok {'policy': 'B4_herald_fleet', 'seed': 2, 'rho': 0.01, 'headway': 300} 
+[43/84] ok {'policy': 'B3_herald', 'seed': 2, 'rho': 0.03, 'headway': 300} 
+[44/84] ok {'policy': 'B3u_uniform', 'seed': 2, 'rho': 0.03, 'headway': 300} 
+[45/84] ok {'policy': 'B4_herald_fleet', 'seed': 2, 'rho': 0.03, 'headway': 300} 
+[46/84] ok {'policy': 'B3_herald', 'seed': 2, 'rho': 0.1, 'headway': 300} 
+[47/84] ok {'policy': 'B3u_uniform', 'seed': 2, 'rho': 0.1, 'headway': 300} 
+[48/84] ok {'policy': 'B4_herald_fleet', 'seed': 2, 'rho': 0.1, 'headway': 300} 
+[49/84] ok {'policy': 'B3_herald', 'seed': 2, 'rho': 0.01, 'headway': 120} 
+[50/84] ok {'policy': 'B4_herald_fleet', 'seed': 2, 'rho': 0.01, 'headway': 120} 
+[51/84] ok {'policy': 'B3_herald', 'seed': 2, 'rho': 0.01, 'headway': 600} 
+[52/84] ok {'policy': 'B4_herald_fleet', 'seed': 2, 'rho': 0.01, 'headway': 600} 
+[53/84] ok {'policy': 'B3_herald', 'seed': 2, 'rho': 0.01, 'headway': 900} 
+[54/84] ok {'policy': 'B4_herald_fleet', 'seed': 2, 'rho': 0.01, 'headway': 900} 
+[55/84] ok {'policy': 'B4_herald_fleet', 'seed': 2, 'rho': 0.01, 'headway': 300, 'breach_at': 3000, 'breach_delta': 2.0, 'monitor': 'on'} 
+[56/84] ok {'policy': 'B4_herald_fleet', 'seed': 2, 'rho': 0.01, 'headway': 300, 'breach_at': 3000, 'breach_delta': 2.0, 'monitor': 'off'} 
+[57/84] ok {'policy': 'B0_full', 'seed': 3, 'rho': 0.01, 'headway': 300} 
+[58/84] ok {'policy': 'B1_prudent', 'seed': 3, 'rho': 0.01, 'headway': 300} 
+[59/84] ok {'policy': 'B2_latency', 'seed': 3, 'latency_ref': 0.1, 'rho': 0.01, 'headway': 300} 
+[60/84] ok {'policy': 'B2_latency', 'seed': 3, 'latency_ref': 0.2, 'rho': 0.01, 'headway': 300} 
+[61/84] ok {'policy': 'B2_latency', 'seed': 3, 'latency_ref': 0.4, 'rho': 0.01, 'headway': 300} 
+[62/84] ok {'policy': 'B3_herald', 'seed': 3, 'rho': 0.001, 'headway': 300} 
+[63/84] ok {'policy': 'B3u_uniform', 'seed': 3, 'rho': 0.001, 'headway': 300} 
+[64/84] ok {'policy': 'B4_herald_fleet', 'seed': 3, 'rho': 0.001, 'headway': 300} 
+[65/84] ok {'policy': 'B3_herald', 'seed': 3, 'rho': 0.003, 'headway': 300} 
+[66/84] ok {'policy': 'B3u_uniform', 'seed': 3, 'rho': 0.003, 'headway': 300} 
+[67/84] ok {'policy': 'B4_herald_fleet', 'seed': 3, 'rho': 0.003, 'headway': 300} 
+[68/84] ok {'policy': 'B3_herald', 'seed': 3, 'rho': 0.01, 'headway': 300} 
+[69/84] ok {'policy': 'B3u_uniform', 'seed': 3, 'rho': 0.01, 'headway': 300} 
+[70/84] ok {'policy': 'B4_herald_fleet', 'seed': 3, 'rho': 0.01, 'headway': 300} 
+[71/84] ok {'policy': 'B3_herald', 'seed': 3, 'rho': 0.03, 'headway': 300} 
+[72/84] ok {'policy': 'B3u_uniform', 'seed': 3, 'rho': 0.03, 'headway': 300} 
+[73/84] ok {'policy': 'B4_herald_fleet', 'seed': 3, 'rho': 0.03, 'headway': 300} 
+[74/84] ok {'policy': 'B3_herald', 'seed': 3, 'rho': 0.1, 'headway': 300} 
+[75/84] ok {'policy': 'B3u_uniform', 'seed': 3, 'rho': 0.1, 'headway': 300} 
+[76/84] ok {'policy': 'B4_herald_fleet', 'seed': 3, 'rho': 0.1, 'headway': 300} 
+[77/84] ok {'policy': 'B3_herald', 'seed': 3, 'rho': 0.01, 'headway': 120} 
+[78/84] ok {'policy': 'B4_herald_fleet', 'seed': 3, 'rho': 0.01, 'headway': 120} 
+[79/84] ok {'policy': 'B3_herald', 'seed': 3, 'rho': 0.01, 'headway': 600} 
+[80/84] ok {'policy': 'B4_herald_fleet', 'seed': 3, 'rho': 0.01, 'headway': 600} 
+[81/84] ok {'policy': 'B3_herald', 'seed': 3, 'rho': 0.01, 'headway': 900} 
+[82/84] ok {'policy': 'B4_herald_fleet', 'seed': 3, 'rho': 0.01, 'headway': 900} 
+[83/84] ok {'policy': 'B4_herald_fleet', 'seed': 3, 'rho': 0.01, 'headway': 300, 'breach_at': 3000, 'breach_delta': 2.0, 'monitor': 'on'} 
+[84/84] ok {'policy': 'B4_herald_fleet', 'seed': 3, 'rho': 0.01, 'headway': 300, 'breach_at': 3000, 'breach_delta': 2.0, 'monitor': 'off'} 
+tableau : /home/su_khalil/herald-free5gc/results/berlin/closed_loop/summary.csv (84 simulations, 0 échecs)
+benchmark : 7 configurations × 5 graines = 35 simulations
+[1/35] ok S0_aucune_alerte graine 1 
+[2/35] ok S0_aucune_alerte graine 2 
+[3/35] ok S0_aucune_alerte graine 3 
+[4/35] ok S0_aucune_alerte graine 4 
+[5/35] ok S0_aucune_alerte graine 5 
+[6/35] ok B0_full graine 1 
+[7/35] ok B0_full graine 2 
+[8/35] ok B0_full graine 3 
+[9/35] ok B0_full graine 4 
+[10/35] ok B0_full graine 5 
+[11/35] ok B1_prudent graine 1 
+[12/35] ok B1_prudent graine 2 
+[13/35] ok B1_prudent graine 3 
+[14/35] ok B1_prudent graine 4 
+[15/35] ok B1_prudent graine 5 
+[16/35] ok B2_latency graine 1 
+[17/35] ok B2_latency graine 2 
+[18/35] ok B2_latency graine 3 
+[19/35] ok B2_latency graine 4 
+[20/35] ok B2_latency graine 5 
+[21/35] ok S2_nef_garde graine 1 
+[22/35] ok S2_nef_garde graine 2 
+[23/35] ok S2_nef_garde graine 3 
+[24/35] ok S2_nef_garde graine 4 
+[25/35] ok S2_nef_garde graine 5 
+[26/35] ok B3_herald graine 1 
+[27/35] ok B3_herald graine 2 
+[28/35] ok B3_herald graine 3 
+[29/35] ok B3_herald graine 4 
+[30/35] ok B3_herald graine 5 
+[31/35] ok B4_herald_fleet graine 1 
+[32/35] ok B4_herald_fleet graine 2 
+[33/35] ok B4_herald_fleet graine 3 
+[34/35] ok B4_herald_fleet graine 4 
+[35/35] ok B4_herald_fleet graine 5 
+
+Benchmark (moyenne sur les graines) :
+          policy  exposure_pct  unsafe_per_100km  mean_lap_s  false_slowdowns_per_km  mrm_time_s
+S0_aucune_alerte         71.33            196.91      726.70                    0.00     5266.64
+         B0_full         71.33            196.91      726.70                    0.00     5266.64
+      B1_prudent          0.00              0.00     1519.84                    0.00        0.00
+      B2_latency         51.76            145.42      785.19                    0.00     3863.76
+    S2_nef_garde         13.82             39.48     1253.56                    0.03      999.32
+       B3_herald         13.69             39.15     1256.59                    0.21      990.88
+ B4_herald_fleet         16.32             47.87     1191.47                    0.93     1213.52
+
+Sur le banc free5GC (rejeu des traces) :
+                   configuration           source   n   warned  param  notice_median_s  positive
+free5GC tel quel (alerte native)           native 123 0.000000    NaN              NaN       NaN
+  NEF + moniteur, seuil de garde            guard  15 1.000000   0.60        -0.062651  0.400000
+  NEF + moniteur, seuil de garde            guard  15 1.000000   0.80        -0.147060  0.200000
+         NEF + NWDAF (modèle IA) predictive_bench  15 0.533333   0.75        -1.565563  0.133333
+    NEF + moniteur, seuil normal   reactive_bench  15 1.000000   1.00        -0.169851  0.000000
+
+tableau : /home/su_khalil/herald-free5gc/results/berlin/tables/benchmark.csv ; figure : /home/su_khalil/herald-free5gc/results/berlin/figures/fig_benchmark.png ; 0 échec(s)
+efficacité égale : 90 simulations (3 graine(s), ρ = [0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0], latences = [0.1, 0.2, 0.4, 0.8])
+[10/90] ok {'policy': 'S2_nef_garde', 'seed': 1, 'rho': 0.3} 
+[20/90] ok {'policy': 'B3_herald', 'seed': 1, 'rho': 3.0} 
+[30/90] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 30.0} 
+[40/90] ok {'policy': 'S2_nef_garde', 'seed': 2, 'rho': 0.3} 
+[50/90] ok {'policy': 'B3_herald', 'seed': 2, 'rho': 3.0} 
+[60/90] ok {'policy': 'B4_herald_fleet', 'seed': 2, 'rho': 30.0} 
+[70/90] ok {'policy': 'S2_nef_garde', 'seed': 3, 'rho': 0.3} 
+[80/90] ok {'policy': 'B3_herald', 'seed': 3, 'rho': 3.0} 
+[90/90] ok {'policy': 'B4_herald_fleet', 'seed': 3, 'rho': 30.0} 
+
+Temps de tour de référence (B0, pleine vitesse) : 735 s
+
+Budget : temps de tour ≤ B0 + 10 %  ->  conclusion NE TIENT PAS
+   B0_full                            exposition  72.62 %  dangereuses  196.58 /100 km  tour   +0.0 %
+   B1_prudent        HORS BUDGET                  exposition   0.00 %  dangereuses    0.00 /100 km  tour +106.9 %
+   B2_latency        latence 0.2 s    exposition  55.88 %  dangereuses  154.91 /100 km  tour   +9.3 %
+   B3_herald         ρ = 3            exposition  61.14 %  dangereuses  166.42 /100 km  tour   +7.4 %
+   B4_herald_fleet   ρ = 1            exposition  66.40 %  dangereuses  182.60 /100 km  tour   +6.9 %
+   S2_nef_garde      ρ = 10           exposition  75.55 %  dangereuses  204.81 /100 km  tour   +0.4 %
+
+Budget : temps de tour ≤ B0 + 25 %  ->  conclusion NE TIENT PAS
+   B0_full                            exposition  72.62 %  dangereuses  196.58 /100 km  tour   +0.0 %
+   B1_prudent        HORS BUDGET                  exposition   0.00 %  dangereuses    0.00 /100 km  tour +106.9 %
+   B2_latency        latence 0.1 s    exposition  54.29 %  dangereuses  148.88 /100 km  tour  +11.2 %
+   B3_herald         ρ = 3            exposition  61.14 %  dangereuses  166.42 /100 km  tour   +7.4 %
+   B4_herald_fleet   ρ = 0.3          exposition  49.81 %  dangereuses  128.31 /100 km  tour  +13.3 %
+   S2_nef_garde      ρ = 3            exposition  44.66 %  dangereuses  120.36 /100 km  tour  +20.2 %
+
+Budget : temps de tour ≤ B0 + 50 %  ->  conclusion TIENT
+   B0_full                            exposition  72.62 %  dangereuses  196.58 /100 km  tour   +0.0 %
+   B1_prudent        HORS BUDGET                  exposition   0.00 %  dangereuses    0.00 /100 km  tour +106.9 %
+   B2_latency        latence 0.1 s    exposition  54.29 %  dangereuses  148.88 /100 km  tour  +11.2 %
+   B3_herald         ρ = 0.3          exposition  22.64 %  dangereuses   61.41 /100 km  tour  +46.8 %
+   B4_herald_fleet   ρ = 0.1          exposition  31.66 %  dangereuses   83.90 /100 km  tour  +35.2 %
+   S2_nef_garde      ρ = 1            exposition  25.01 %  dangereuses   69.64 /100 km  tour  +40.0 %
+
+tableau : /home/su_khalil/herald-free5gc/results/berlin/tables/iso_efficiency.csv
+figure : /home/su_khalil/herald-free5gc/results/berlin/figures/fig_iso_frontier.png
+         policy monitor  seed  breach_at  breach_delta_s monitor_alarm_by  detection_delay_s  unsafe_after_breach  unsafe_breach_undetected  hits_after_breach
+B4_herald_fleet     off     1     3000.0             2.0              NaN                NaN                   69                        69                275
+B4_herald_fleet      on     1     3000.0             2.0             SPRT            -1962.8                    0                         0                294
+B4_herald_fleet     off     2     3000.0             2.0              NaN                NaN                   42                        42                287
+B4_herald_fleet      on     2     3000.0             2.0             SPRT            -2164.0                    0                         0                309
+B4_herald_fleet     off     3     3000.0             2.0              NaN                NaN                   27                        27                194
+B4_herald_fleet      on     3     3000.0             2.0             SPRT            -2699.8                    0                         0                222
+figures : /home/su_khalil/herald-free5gc/results/berlin/figures
+
+=================== 4. vérification de bout en bout (84 min)
+[  OK   ] 1. traces                          40 passages, 238 dégradations
+[  OK   ] 2. comparaison des modèles         5 modèles (lightgbm, catboost, hgb, gbm, xgboost) ; retenu lightgbm, θ*=0.75, prévenues 73% (val) / 55% (test), inférence 1.5 ms
+[  OK   ] 3. model.pkl chargé par le NWDAF   lightgbm, θ utilisé = 0.75
+[  OK   ] 4. abonnements au vrai NEF         3 canal(aux) moniteur, canal NWDAF présent
+[  OK   ] 5. alerte native free5GC           0/123 essais avec notification native (constat attendu : 0)
+[  OK   ] 6. moniteur QoS -> NEF -> AF       bench_notice.csv présent
+[  OK   ] 7. NWDAF -> NEF -> AF              16 alertes, 100% acceptées par le NEF, livraison ['nef'], θ du journal [0.75]
+[  OK   ] 8. préavis banc : guard@0.6        15 dégradations, prévenues 100%, médiane -0.06 s, positives 40%
+[  OK   ] 8. préavis banc : guard@0.8        15 dégradations, prévenues 100%, médiane -0.15 s, positives 20%
+[À VOIR ] 8. préavis banc : predictive_bench@0.75 15 dégradations, prévenues 53%, médiane -1.57 s, positives 13%
+[  OK   ] 8. préavis banc : reactive_bench@1 15 dégradations, prévenues 100%, médiane -0.17 s, positives 0%
+/home/su_khalil/herald-free5gc/70_check_e2e.py:153: DtypeWarning: Columns (6: method) have mixed types. Specify dtype option on import or set low_memory=False.
+  sp = pd.read_csv(P["sbi_pairs"])
+[  OK   ] 9. maillons mesurés (journaux)     NWDAF→AF médiane 40.2 ms (n=16) ; moniteur→AF médiane 30.8 ms (n=1151)
+[  OK   ] 10. préavis composé (30)           prédictive@0.75 : 55 dégradations, prévenues 67%, médiane des prévenues +11.0 s, délais du banc
+[  OK   ] 11. tables de vitesse (31)         8 table(s)
+[  OK   ] 12. benchmark SUMO (60)            7 politiques, graines 5–5
+[À VOIR ] 12b. HERALD vs S0_aucune_alerte    exposition 13.69 % vs 71.33 % ; dangereuses/100 km 39.15 vs 196.91 ; tour +72.9 % ; TROP LENT : le gain vient du ralentissement, voir 62
+[À VOIR ] 12b. HERALD vs B0_full             exposition 13.69 % vs 71.33 % ; dangereuses/100 km 39.15 vs 196.91 ; tour +72.9 % ; TROP LENT : le gain vient du ralentissement, voir 62
+[À VOIR ] 12b. HERALD vs B2_latency          exposition 13.69 % vs 51.76 % ; dangereuses/100 km 39.15 vs 145.42 ; tour +60.0 % ; TROP LENT : le gain vient du ralentissement, voir 62
+[À VOIR ] 12c. efficacité égale (≤ B0+10 %)  HERALD ρ=3 : exposition 61.1 %, tour +7.4 %
+[À VOIR ] 12c. efficacité égale (≤ B0+25 %)  HERALD ρ=3 : exposition 61.1 %, tour +7.4 %
+[  OK   ] 12c. efficacité égale (≤ B0+50 %)  HERALD ρ=0.3 : exposition 22.6 %, tour +46.8 %
+[  OK   ] 13. figures                        6/6
+
+À regarder :
+   [À VOIR] 8. préavis banc : predictive_bench@0.75 : 15 dégradations, prévenues 53%, médiane -1.57 s, positives 13%
+   [À VOIR] 12b. HERALD vs S0_aucune_alerte : exposition 13.69 % vs 71.33 % ; dangereuses/100 km 39.15 vs 196.91 ; tour +72.9 % ; TROP LENT : le gain vient du ralentissement, voir 62
+   [À VOIR] 12b. HERALD vs B0_full : exposition 13.69 % vs 71.33 % ; dangereuses/100 km 39.15 vs 196.91 ; tour +72.9 % ; TROP LENT : le gain vient du ralentissement, voir 62
+   [À VOIR] 12b. HERALD vs B2_latency : exposition 13.69 % vs 51.76 % ; dangereuses/100 km 39.15 vs 145.42 ; tour +60.0 % ; TROP LENT : le gain vient du ralentissement, voir 62
+   [À VOIR] 12c. efficacité égale (≤ B0+10 %) : HERALD ρ=3 : exposition 61.1 %, tour +7.4 %
+   [À VOIR] 12c. efficacité égale (≤ B0+25 %) : HERALD ρ=3 : exposition 61.1 %, tour +7.4 %
+
+22 vérifications : 0 maillon(s) manquant(s), 6 à voir -> /home/su_khalil/herald-free5gc/results/berlin/tables/e2e_check.csv
+
+terminé en 84 min ; journal : results/berlin/e2e_20261227-093013.log
+
+=================== terminé (591 min)
+   comparaison des modèles : results/berlin/tables/model_selection.csv et figures/fig_model_selection.png
+   efficacité égale        : results/berlin/tables/iso_efficiency.csv et figures/fig_iso_frontier.png
+   vérification            : results/berlin/tables/e2e_check.csv
+   journal complet         : results/berlin/run_berlin_20261227-010226.log
+   ensuite (6 à 8 h)       : HERALD_CONFIG=$PWD/config/berlin.yaml python 61_sensitivity.py --seeds 1 2

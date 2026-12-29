@@ -1,0 +1,7 @@
+# généré par 61_sensitivity.py : une seule valeur change
+extends: ../../demo.yaml
+project:
+  data_dir: data/demo/sens/ul_16
+  results_dir: results/demo/sens/ul_16
+requirement:
+  ul_mbps: 16

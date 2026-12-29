@@ -1,0 +1,7 @@
+# généré par 61_sensitivity.py : une seule valeur change
+extends: ../../demo.yaml
+project:
+  data_dir: data/demo/sens/relay_2
+  results_dir: results/demo/sens/relay_2
+fleet:
+  relay_delay_s: 2.0

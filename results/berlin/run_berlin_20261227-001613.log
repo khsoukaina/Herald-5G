@@ -1,0 +1,34 @@
+
+=================== 0. vérifications (configuration /home/su_khalil/herald-free5gc/config/berlin.yaml) (0 min)
+   exigence : RTT ≥ 100 ms ou débit montant ≤ 8 Mbit/s
+   OK
+
+=================== 1. conversion des traces Berlin V2X (0 min)
+lignes avec une mesure d'exigence : 64% (RTT : 35%, débit montant : 29%)
+positions manquantes avant interpolation : 8.0% ; après : 0 % (trous > 120 s écartés)
+119 passages bruts ; tour de référence 17.3 km
+tronçons de 3 km les plus exposés (passages couvrant ≥ 80% du tronçon) :
+    14.3 ->  17.3 km : 11.1% des mesures dégradées, 38 passages
+    14.2 ->  17.2 km : 11.1% des mesures dégradées, 37 passages
+    14.1 ->  17.1 km : 11.0% des mesures dégradées, 37 passages
+    14.0 ->  17.0 km : 10.7% des mesures dégradées, 37 passages
+    13.9 ->  16.9 km : 10.5% des mesures dégradées, 37 passages
+    13.8 ->  16.8 km : 10.4% des mesures dégradées, 37 passages
+tronçon retenu : 7.0 -> 10.0 km (RTT ≥ 100 ms ou débit montant ≤ 8 Mbit/s : 5.1% des mesures, contre 4.7% sur tout le tour ; 40 passages)
+-> data/berlin/raw/berlin_op1.csv : 20 passages, 12,184 points ; RTT ≥ 100 ms : 0.2%, débit ≤ 8 Mbit/s : 22.8% ; passages avec RTT 10, avec débit montant 10
+-> data/berlin/raw/berlin_op2.csv : 20 passages, 11,171 points ; RTT ≥ 100 ms : 0.3%, débit ≤ 8 Mbit/s : 9.1% ; passages avec RTT 10, avec débit montant 10
+config/berlin.yaml existe déjà : non modifiée
+   data/berlin/raw/berlin_op1.csv : 20 passages, débit montant présent sur 37.1 % des points -> OK
+   data/berlin/raw/berlin_op2.csv : 20 passages, débit montant présent sur 39.9 % des points -> OK
+
+=================== 2. traces et comparaison des 5 modèles (validation sur passages réels) (0 min)
+42 passages, ligne de référence = passage 35 (3178 m)
+191 dégradations (dont 51 dans les passages de test), 64 segments de 50 m
+probabilité de dégradation par passage : moyenne 0.103, max 0.447
+persistance : T_c = 5838 s sur 72 paires (fiable)
+Choix du modèle sur les passages de validation (jamais sur le test) :
+préavis utile minimal : 3.83 s (predictor.min_lead_s = auto)
+validation : 7 passage(s), 15 dégradation(s)
+ATTENTION : moins de 20 dégradations en validation : le choix du modèle n'est PAS fiable (plus de passages nécessaires)
+   lightgbm       PR-AUC 0.064  prévenues 20% (≥ 3.83333 s, ≤ 1 FA/km, θ=0.15)  inférence 1.40 ms
+   xgboost        PR-AUC 0.066  prévenues 13% (≥ 3.83333 s, ≤ 1 FA/km, θ=0.25)  inférence 19.21 ms

@@ -1,0 +1,19 @@
+budget_pct,policy,configuration,in_budget,param,exposure_pct,unsafe_per_100km,lap_overhead_pct,false_slowdowns_per_km,conclusion_tient
+10,B0_full,"NEF standard : alerte réactive, pleine vitesse",True,,47.95321637426901,229.29282700555737,0.0,0.0,True
+10,B1_prudent,Toujours prudent : v0 partout (référence de sûreté),False,,0.0,0.0,80.139674391536,,True
+10,B2_latency,NEF standard + vitesse selon la latence (état de l'art),True,0.2,47.50113618038146,226.52864139417912,5.239281930371713,0.0,True
+10,B3_herald,HERALD : NEF + moniteur + NWDAF (modèle IA),True,3.0,46.898257694743364,223.76937480996628,1.9205228836195902,0.2624446739452423,True
+10,B4_herald_fleet,HERALD complet : + préavis de flotte,True,0.3,45.699316260063924,219.62676029314767,4.590154149194952,0.511076734471924,True
+10,S2_nef_garde,"NEF + moniteur QoS (seuil de garde), sans IA",False,10.0,48.13762333762334,227.8978176201982,55.98018294957698,,True
+25,B0_full,"NEF standard : alerte réactive, pleine vitesse",True,,47.95321637426901,229.29282700555737,0.0,0.0,False
+25,B1_prudent,Toujours prudent : v0 partout (référence de sûreté),False,,0.0,0.0,80.139674391536,,False
+25,B2_latency,NEF standard + vitesse selon la latence (état de l'art),True,0.1,28.933124915794362,138.13031277806618,11.166490084013542,0.0,False
+25,B3_herald,HERALD : NEF + moniteur + NWDAF (modèle IA),True,3.0,46.898257694743364,223.76937480996628,1.9205228836195902,0.2624446739452423,False
+25,B4_herald_fleet,HERALD complet : + préavis de flotte,True,0.1,41.89855628822597,201.6761938986181,11.41718770984735,0.5663450733558831,False
+25,S2_nef_garde,"NEF + moniteur QoS (seuil de garde), sans IA",False,10.0,48.13762333762334,227.8978176201982,55.98018294957698,,False
+50,B0_full,"NEF standard : alerte réactive, pleine vitesse",True,,47.95321637426901,229.29282700555737,0.0,0.0,True
+50,B1_prudent,Toujours prudent : v0 partout (référence de sûreté),False,,0.0,0.0,80.139674391536,,True
+50,B2_latency,NEF standard + vitesse selon la latence (état de l'art),True,0.1,28.933124915794362,138.13031277806618,11.166490084013542,0.0,True
+50,B3_herald,HERALD : NEF + moniteur + NWDAF (modèle IA),True,1.0,25.946575946575944,124.32010952577923,31.795323295479996,0.2071989767523775,True
+50,B4_herald_fleet,HERALD complet : + préavis de flotte,True,0.01,23.06089466089466,104.97472666993872,44.77340217569723,0.5939253363135907,True
+50,S2_nef_garde,"NEF + moniteur QoS (seuil de garde), sans IA",False,10.0,48.13762333762334,227.8978176201982,55.98018294957698,,True

@@ -1,0 +1,7 @@
+# généré par 61_sensitivity.py : une seule valeur change
+extends: ../../demo.yaml
+project:
+  data_dir: data/demo/sens/ae_3
+  results_dir: results/demo/sens/ae_3
+shuttle:
+  a_e: 3.0

@@ -1,0 +1,26 @@
+# Traces RÉELLES Berlin V2X rejouées dans free5GC (généré par 23_berlin_v2x.py ; modifiable)
+# Source : Hernangómez et al., « Berlin V2X », IEEE VTC 2023-Spring ; IEEE DataPort, DOI 10.21227/8cj7-q373
+# Tronçon : 14.4 -> 17.4 km du tour de référence ; RTT : tours « delay » ; exigences : rtt
+extends: herald.yaml
+project:
+  data_dir: data/berlin
+  results_dir: results/berlin
+traces:
+  files: ["data/berlin/raw/berlin_op1.csv", "data/berlin/raw/berlin_op2.csv"]          # un opérateur ; autres fichiers : ['data/berlin/raw/berlin_op1.csv', 'data/berlin/raw/berlin_op2.csv']
+  columns:
+    time: t
+    time_format: seconds
+    lat: lat
+    lon: lon
+    run_id: run_id
+    rtt_ms: rtt_ms
+    ul_mbps: ul_mbps
+    features: ['rsrp', 'rsrq', 'sinr', 'cell_id']
+  run_gap_s: 120
+
+requirement:
+  ul_mbps: 8      # une caméra de téléconduite (5GAA : 8 Mbit/s par caméra)
+
+# run_final.sh : plus de passages rejoués pour des chiffres du banc plus solides
+replay:
+  runs: 10

@@ -1,0 +1,25 @@
+# Traces RÉELLES 5G DoNext (H-Bahn) rejouées dans free5GC (généré par 25_donext.py ; modifiable)
+# Source : Schippers et al., « DoNext », IEEE TMLCN 2025 ; TU Dortmund, CC BY 4.0, DOI 10.17877/TUDODATA-2026-T6MYPO
+# Tout le reste (exigences, modèle, loi de vitesse, SUMO, politiques) est HÉRITÉ de berlin.yaml : mêmes réglages.
+extends: berlin.yaml
+project:
+  data_dir: data/donext
+  results_dir: results/donext
+traces:
+  files: ["data/donext/raw/donext_HBahn_C.csv"]
+  sep: ","
+  columns:
+    time: t
+    time_format: seconds
+    lat: lat
+    lon: lon
+    run_id: run_id
+    rtt_ms: rtt_ms
+    ul_mbps: ul_mbps
+    features: ["ss_rsrp", "ss_rsrq", "ss_sinr", "rsrp", "rsrq", "sinr", "rssi", "cqi", "ta", "bandwidth", "ptx", "pci", "arfcn"]
+  run_gap_s: 120
+  resample_hz: 1
+  reference_run: auto
+  max_offroute_m: 30
+replay:
+  runs: 10

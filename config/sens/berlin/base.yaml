@@ -1,0 +1,5 @@
+# généré par 61_sensitivity.py : une seule valeur change
+extends: ../../berlin.yaml
+project:
+  data_dir: data/berlin/sens/base
+  results_dir: results/berlin/sens/base

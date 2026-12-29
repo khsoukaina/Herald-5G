@@ -1,0 +1,8 @@
+# DoNext H-Bahn, passages à pings denses (pas ≤ 8 s) ; généré par 27_risk_map_check.py
+# Tout le reste (exigence, segments, découpage dans le temps) est hérité de donext.yaml, donc de berlin.yaml.
+extends: donext.yaml
+project:
+  data_dir: data/donext_dense
+  results_dir: results/donext_dense
+traces:
+  files: ["data/donext/raw/donext_HBahn_C_dense.csv"]

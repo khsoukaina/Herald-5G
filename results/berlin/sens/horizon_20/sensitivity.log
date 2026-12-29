@@ -1,0 +1,77 @@
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/22_train_predictor.py --config /home/su_khalil/herald-free5gc/config/sens/berlin/horizon_20.yaml
+Choix du modèle sur les passages de validation (jamais sur le test) :
+préavis utile minimal : 3.83 s (predictor.min_lead_s = auto)
+validation : 7 passage(s), 56 dégradation(s)
+   lightgbm       PR-AUC 0.765  prévenues 61% (≥ 3.83333 s, ≤ 1 FA/km, θ=0.6)  inférence 1.77 ms
+   xgboost        PR-AUC 0.819  prévenues 66% (≥ 3.83333 s, ≤ 1 FA/km, θ=0.9)  inférence 22.85 ms
+   catboost       PR-AUC 0.799  prévenues 64% (≥ 3.83333 s, ≤ 1 FA/km, θ=0.75)  inférence 1.76 ms
+   hgb            PR-AUC 0.737  prévenues 59% (≥ 3.83333 s, ≤ 1 FA/km, θ=0.65)  inférence 20.27 ms
+   gbm            PR-AUC 0.809  prévenues 64% (≥ 3.83333 s, ≤ 1 FA/km, θ=0.75)  inférence 2.29 ms
+-> modèle retenu : xgboost
+   test xgboost      PR-AUC 0.530  prévenues 44%  avance médiane 22.0 s  FA 0.21/km
+   test gbm          PR-AUC 0.510  prévenues 31%  avance médiane 18.0 s  FA 0.21/km
+   test catboost     PR-AUC 0.557  prévenues 36%  avance médiane 15.0 s  FA 0.37/km
+   test lightgbm     PR-AUC 0.504  prévenues 58%  avance médiane 18.0 s  FA 0.37/km
+   test hgb          PR-AUC 0.541  prévenues 55%  avance médiane 15.0 s  FA 0.48/km
+figure : /home/su_khalil/herald-free5gc/results/berlin/sens/horizon_20/figures/fig_model_selection.png
+seuil de fonctionnement θ* = 0.9 (choisi en validation, utilisé par le NWDAF et SUMO)
+modèle xgboost, AUC test = 0.8903909702550313, PR-AUC test = 0.5302652139773048
+   θ=0.3: alertes avant 38% des dégradations, préavis brut médian 14.0 s, fausses alertes 0.54 / km
+   θ=0.5: alertes avant 47% des dégradations, préavis brut médian 16.5 s, fausses alertes 0.39 / km
+   θ=0.7: alertes avant 49% des dégradations, préavis brut médian 18.0 s, fausses alertes 0.30 / km
+   θ=0.9: alertes avant 53% des dégradations, préavis brut médian 20.0 s, fausses alertes 0.20 / km
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/30_compose_notice.py --config /home/su_khalil/herald-free5gc/config/sens/berlin/horizon_20.yaml
+/home/su_khalil/herald-free5gc/30_compose_notice.py:77: DtypeWarning: Columns (6: method) have mixed types. Specify dtype option on import or set low_memory=False.
+  sbi = pd.read_csv(P["sbi_pairs"]) if P["sbi_pairs"].exists() else None
+55 dégradations, 385 échantillons de préavis -> /home/su_khalil/herald-free5gc/data/berlin/sens/horizon_20/notice/notice_samples.parquet
+                                               median       p05  no_warning
+source     param provenance                                                
+guard      0.6   traces + banc émulé + SBI  -0.125273 -0.146612    0.000000
+           0.8   traces + banc émulé + SBI  -0.148705 -0.165032    0.000000
+predictive 0.3   prédicteur + SBI           13.962065  4.941573    0.618182
+           0.5   prédicteur + SBI           16.433316  4.959355    0.527273
+           0.7   prédicteur + SBI           17.957867  3.151805    0.509091
+           0.9   prédicteur + SBI           19.941573  1.363176    0.472727
+reactive   1.0   banc émulé + SBI           -0.158960 -0.170215    0.000000
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/31_speed_tables.py --config /home/su_khalil/herald-free5gc/config/sens/berlin/horizon_20.yaml
+          policy  v_cap_mean  v_cap_min  lap_time_free_s  planned_risk_per_lap
+S0_aucune_alerte    7.000000        7.0       434.211279                   NaN
+    S2_nef_garde    3.393443        2.0      1219.925565              0.000000
+         B0_full    7.000000        7.0       434.211279                   NaN
+      B1_prudent    2.000000        2.0      1519.739477                   NaN
+      B2_latency    6.236014        2.0       589.862440                   NaN
+       B3_herald    3.393443        2.0      1219.925565              0.000000
+     B3u_uniform    2.000000        2.0      1519.739477              0.008893
+ B4_herald_fleet    3.393443        2.0      1219.925565              0.000000
+
+(temps de tour « libre » = Σ longueur / plafond, sans dégradation ni alerte ; le vrai temps vient de 41/42)
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/40_build_sumo_line.py --config /home/su_khalil/herald-free5gc/config/sens/berlin/horizon_20.yaml
+Success.
+réseau SUMO : /home/su_khalil/herald-free5gc/data/berlin/sens/horizon_20/sumo/line.net.xml  (tour 3039 m, ligne des traces 3039 m, échelle 1.000)
+pour le voir : sumo-gui -n /home/su_khalil/herald-free5gc/data/berlin/sens/horizon_20/sumo/line.net.xml
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/62_iso_efficiency.py --config /home/su_khalil/herald-free5gc/config/sens/berlin/horizon_20.yaml --seeds 1 2 --budget 25
+efficacité égale : 60 simulations (2 graine(s), ρ = [0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0], latences = [0.1, 0.2, 0.4, 0.8])
+[10/60] ok {'policy': 'S2_nef_garde', 'seed': 1, 'rho': 0.3} 
+[20/60] ok {'policy': 'B3_herald', 'seed': 1, 'rho': 3.0} 
+[30/60] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 30.0} 
+[40/60] ok {'policy': 'S2_nef_garde', 'seed': 2, 'rho': 0.3} 
+[50/60] ok {'policy': 'B3_herald', 'seed': 2, 'rho': 3.0} 
+[60/60] ok {'policy': 'B4_herald_fleet', 'seed': 2, 'rho': 30.0} 
+
+Temps de tour de référence (B0, pleine vitesse) : 759 s
+
+Budget : temps de tour ≤ B0 + 25 %  ->  conclusion TIENT
+   B0_full                            exposition  63.25 %  dangereuses  199.05 /100 km  tour   +0.0 %
+   B1_prudent        HORS BUDGET                  exposition   0.00 %  dangereuses    0.00 /100 km  tour +100.2 %
+   B2_latency        latence 0.1 s    exposition  52.72 %  dangereuses  164.50 /100 km  tour   +8.4 %
+   B3_herald         ρ = 3            exposition  51.50 %  dangereuses  160.80 /100 km  tour   +5.4 %
+   B4_herald_fleet   ρ = 0.3          exposition  43.49 %  dangereuses  134.89 /100 km  tour  +16.7 %
+   S2_nef_garde      ρ = 3            exposition  38.84 %  dangereuses  121.73 /100 km  tour  +17.2 %
+
+tableau : /home/su_khalil/herald-free5gc/results/berlin/sens/horizon_20/tables/iso_efficiency.csv
+figure : /home/su_khalil/herald-free5gc/results/berlin/sens/horizon_20/figures/fig_iso_frontier.png

@@ -1,0 +1,38 @@
+
+=================== 0. configuration : /home/su_khalil/herald-free5gc/config/berlin.yaml (journal complet : results/berlin/e2e_20261226-235831.log) (0 min)
+   trace OK : data/berlin/raw/berlin_op1.csv
+   trace OK : data/berlin/raw/berlin_op2.csv
+   module OK : sklearn
+   module OK : lightgbm
+   module OK : xgboost
+   module OK : catboost
+   module OK : traci
+   module OK : sumolib
+
+=================== 3. préavis, vitesses, SUMO, benchmark, figures (0 min)
+== configuration : /home/su_khalil/herald-free5gc/config/berlin.yaml
+/home/su_khalil/herald-free5gc/30_compose_notice.py:77: DtypeWarning: Columns (6: method) have mixed types. Specify dtype option on import or set low_memory=False.
+  sbi = pd.read_csv(P["sbi_pairs"]) if P["sbi_pairs"].exists() else None
+52 dégradations, 312 échantillons de préavis -> /home/su_khalil/herald-free5gc/data/berlin/notice/notice_samples.parquet
+                                               median       p05  no_warning
+source     param provenance                                                
+guard      0.6   traces + banc émulé + SBI  -0.131206 -0.149656    0.000000
+           0.8   traces + banc émulé + SBI  -0.152612 -0.169624    0.000000
+predictive 0.3   prédicteur + SBI           20.960934  2.011900    0.538462
+           0.5   prédicteur + SBI           13.958634  1.959252    0.519231
+           0.7   prédicteur + SBI           16.961853  0.963536    0.365385
+reactive   1.0   banc émulé + SBI           -0.159617 -0.167171    0.000000
+          policy  v_cap_mean  v_cap_min  lap_time_free_s  planned_risk_per_lap
+S0_aucune_alerte    7.000000        7.0       421.285948                   NaN
+    S2_nef_garde    4.457627        2.0       957.000234              0.000000
+         B0_full    7.000000        7.0       421.285948                   NaN
+      B1_prudent    2.000000        2.0      1474.500819                   NaN
+      B2_latency    6.189050        2.0       578.474163                   NaN
+       B3_herald    4.457627        2.0       957.000234              0.000000
+     B3u_uniform    2.000000        2.0      1474.500819              0.008881
+ B4_herald_fleet    4.457627        2.0       957.000234              0.000000
+
+(temps de tour « libre » = Σ longueur / plafond, sans dégradation ni alerte ; le vrai temps vient de 41/42)
+Success.
+réseau SUMO : /home/su_khalil/herald-free5gc/data/berlin/sumo/line.net.xml  (tour 2949 m, ligne des traces 2949 m, échelle 1.000)
+pour le voir : sumo-gui -n /home/su_khalil/herald-free5gc/data/berlin/sumo/line.net.xml

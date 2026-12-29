@@ -1,0 +1,251 @@
+# ---------------------------------------------------------------------------
+# HERALD sur free5GC : configuration unique du banc et de l'évaluation.
+# Valeurs « À ADAPTER » : dépendent de votre machine.
+# Valeurs « ILLUSTRATIF » : hypothèses de départ, à calibrer ou justifier dans le papier.
+# Tout le banc tourne sur UNE machine Linux : une seule horloge, aucune synchronisation à faire.
+# ---------------------------------------------------------------------------
+
+project:
+  data_dir: data            # tout ce que le banc et l'analyse produisent
+  results_dir: results      # tableaux, simulations, figures
+  seed: 42
+
+# --- Cœur free5GC (Docker) ------------------------------------------------------
+free5gc:
+  compose_dir: "~/free5gc-compose"     # À ADAPTER : où cloner free5gc-compose
+  compose_repo: "https://github.com/free5gc/free5gc-compose.git"
+  compose_ref: "3d203f7bc5ec03f37b0710592ff9bd5fcd71bc51"   # commit testé du 2026-11-23
+  source_ref: "v4.3.1"                 # free5GC v4.3.1 = NEF v1.2.7, première version avec l'API Monitoring Event
+  image_tag: "v4.3.1"                  # images Docker ; si absentes de Docker Hub, 01 les construit depuis les sources
+  build_from_source: auto              # auto | yes | no
+  gtp5g_ref: "v0.9.5"                  # version de gtp5g exigée par l'UPF
+  oauth: false                         # false : l'AF appelle le NEF sans jeton OAuth2 (à déclarer dans le papier)
+  bridge: "br-free5gc"                 # pont Docker créé par free5gc-compose
+  host_ip: "10.100.200.1"              # IP de la machine sur ce pont (passerelle Docker)
+  webui_url: "http://127.0.0.1:5000"
+  webui_user: "admin"
+  webui_password: "free5gc"
+  ue:
+    supi: "imsi-208930000000001"       # identique à config/uecfg.yaml de free5gc-compose
+    plmn: "20893"
+    msisdn: "0900000000"               # GPSI utilisé par le NEF pour retrouver l'UE (msisdn-0900000000)
+    key: "8baf473f2f8fd09487cccbd7097c6862"
+    opc: "8e27b6af0e692e750f32667a3b14605d"
+    tun: "uesimtun0"
+
+# --- AF HERALD (sur la machine, à l'écoute du pont Docker) -----------------------------
+af:
+  listen_port: 9000
+  af_id: "herald-af"
+
+# --- NWDAF minimal (Python), branché sur le NRF de free5GC -------------------------------
+nwdaf:
+  listen_port: 9110
+  nf_instance_id: "6f1c2a90-4b7e-4d2a-9c35-7e1f0b8a2d41"
+  deliver: nef           # nef : alerte relayée par le vrai NEF (porteur Monitoring Event) ; direct : Nnwdaf vers l'AF
+  theta: auto            # auto = θ* choisi en validation par 22 (ou un nombre, ex. 0.5)
+  history_s: 30          # fenêtre de données gardée pour calculer les variables du modèle
+  collection_delay_ms: 0 # retard de collecte des données OAM/RAN (sensibilité : 0, 500, 2000)
+
+# --- Moniteur QoS placé à côté de l'UPF (remplace la surveillance QoS absente de free5GC) -
+monitor:
+  netns: upf             # upf : sondes émises depuis l'espace réseau de l'UPF ; host : depuis la machine
+  interval_ms: 20        # une sonde ICMP toutes les 20 ms vers l'IP de l'UE, à travers le tunnel GTP-U
+  consecutive: 3         # nb de sondes consécutives pour déclarer un franchissement
+  fractions: [1.0, 0.8, 0.6]   # seuils = fraction × requirement.rtt_ms ; < 1 = seuil de garde
+
+# --- Exigence de la liaison de téléconduite ---------------------------------------
+requirement:
+  rtt_ms: 100        # ILLUSTRATIF : au-delà, la liaison est jugée insuffisante
+  ul_mbps: 32        # 5GAA ToD : 4 caméras × 8 Mbit/s en montant (8 = une seule caméra, voir 61_sensitivity.py)
+  min_bad_s: 1.0     # durée minimale d'une dégradation
+
+# --- Dégradations sur le GTP-U (N3), dans les deux sens -----------------------------------
+# Montant : sortie eth0 du conteneur ueransim (gNB) ; descendant : sortie eth0 du conteneur upf.
+# Seuls les paquets UDP 2152 (GTP-U) sont touchés : N2, PFCP et SBI restent intacts.
+degradation:
+  ul_container: ueransim
+  dl_container: upf
+  iface: eth0
+  gtpu_port: 2152
+  base_rtt_ms: 2         # remplacé par la mesure de 03_ue_up.sh (data/bench/base_rtt_ms)
+  profiles:              # retards PAR SENS : « delay=150 » ajoute 300 ms au RTT
+    step: "step delay=150 hold=10"
+    ramp: "ramp from=10 to=150 over=8 steps=16 hold=5"
+    rate: "rate ul=2mbit hold=10"
+    loss: "loss pct=100 hold=12"
+
+# --- Campagne d'épisodes ----------------------------------------------------------
+bench:
+  repetitions: 200
+  baseline_s: 8
+  recovery_s: 10
+  loads:                 # charge du NEF pendant la campagne ; "" = aucune
+    idle: ""
+    nef_50rps: "bench/nef_load.sh 50"      # ou l'outil de stress de l'équipe
+    nef_200rps: "bench/nef_load.sh 200"
+    nef_500rps: "bench/nef_load.sh 500"
+  native_check:
+    ue_down_s: 120       # durée pendant laquelle l'UE est arrêté pour attendre LOSS_OF_CONNECTIVITY
+    repetitions: 3
+
+# --- Rejeu des traces sur le banc (dégradations réelles + NWDAF en direct) -------------------
+replay:
+  runs: 3                # nombre de passages de test rejoués (temps réel : 1 s de trace = 1 s de banc)
+  recovery_s: 15
+
+# --- Capture SBI (délais de chaque maillon) ---------------------------------------
+sbi:
+  interface: "br-free5gc"
+  http2_ports: [8000]              # SBI entre NF (h2c)
+  http1_ports: [8000, 9000, 9110]  # AF -> NEF, NEF -> AF, NWDAF (HTTP/1.1)
+  nf_ips: {}                       # rempli automatiquement dans data/bench/nf_ips.json par 03_ue_up.sh
+  chains:                          # maillons (émetteur, destinataire) de chaque chemin d'alerte
+    reactive:   [[SMF, PCF], [PCF, NEF], [NEF, AF]]           # QoS non garantie (absent de free5GC)
+    qosmon:     [[UPF, SMF], [SMF, PCF], [PCF, NEF], [NEF, AF]] # surveillance QoS Rel-16 (absent)
+    direct:     [[QOSMON, AF]]     # moniteur à l'UPF -> vrai NEF -> AF, mesuré de bout en bout
+    predictive: [[NWDAF, AF]]      # NWDAF -> (vrai NEF si deliver=nef) -> AF, mesuré de bout en bout
+
+# Distributions de secours, utilisées UNIQUEMENT si le banc n'a rien mesuré.
+# Chaque échantillon qui les utilise est marqué « fallback » : ne jamais publier ces résultats.
+fallback_delays_ms:
+  detect: {median: 80, p95: 200}
+  hop: {median: 5, p95: 30}
+
+# --- Traces radio réelles ------------------------------------------------------
+traces:
+  files: ["data/raw/trace.csv"]  # À ADAPTER : fichiers DoNext, Berlin V2X, ... (csv ou parquet)
+  sep: ","
+  columns:                       # À ADAPTER : correspondance vers le schéma HERALD
+    time: t
+    time_format: seconds         # seconds | ms | datetime
+    lat: lat
+    lon: lon
+    run_id: run_id               # identifiant de passage ; laisser vide pour découper par trous de temps
+    rtt_ms: rtt_ms
+    ul_mbps: ul_mbps
+    features: []                 # colonnes radio facultatives, ex. [rsrp, rsrq, sinr]
+  run_gap_s: 60
+  resample_hz: 1
+  reference_run: auto            # id de passage qui couvre le trajet UNE fois, ou auto (le plus long)
+  max_offroute_m: 40
+  segment_m: 50
+  clusters: 6
+  min_events_per_cluster: 30
+  test_fraction: 0.3
+  persistence_min_gap_s: 30
+  persistence_fallback_s: 600    # ILLUSTRATIF, utilisé si trop peu de passages répétés
+
+# --- Prédicteur de type NWDAF --------------------------------------------------
+predictor:
+  horizon_s: 10
+  thresholds: [0.3, 0.5, 0.7]
+  refractory_s: 10
+  model: auto                 # auto = comparaison des candidats ci-dessous ; ou un nom pour forcer un modèle
+  candidates: [lightgbm, xgboost, catboost, hgb, gbm]   # 4 modèles robustes de la même famille (boosting d'arbres)
+  # pour ajouter des références plus simples : logreg, random_forest, extra_trees, mlp
+  validation_fraction: 0.25   # derniers passages d'entraînement (dans le temps) gardés pour le choix
+  min_lead_s: auto            # auto = t_p + (v_max - v0) / a_c : temps pour réagir puis freiner confortablement
+  fa_budget_per_km: 1.0       # fausses alertes tolérées par km pour le choix
+  max_infer_ms: 50            # un NWDAF doit répondre vite : au-delà, le candidat est écarté
+
+# --- Composition des préavis -----------------------------------------------------
+notice:
+  max_lookback_s: 30
+  min_guard_s: 1.0
+  guard_fractions: [0.8, 0.6]
+  guard_chain: direct            # chemin des rapports de surveillance QoS : direct (Release 19) ou qosmon
+
+# --- Navette et simulation SUMO ------------------------------------------------
+shuttle:
+  v_max: 7.0      # m/s, ILLUSTRATIF
+  v0: 2.0         # m/s, vitesse de repli, ILLUSTRATIF
+  a_c: 1.5        # m/s², freinage confortable, ILLUSTRATIF
+  a_e: 4.0        # m/s², arrêt d'urgence, ILLUSTRATIF
+  a_acc: 1.0      # m/s²
+  t_p: 0.5        # s, temps de réaction, ILLUSTRATIF
+  tol: 0.2        # m/s, tolérance sur v0 à l'entrée d'une dégradation
+  mrm_hold_s: 20  # s, arrêt après une manœuvre d'urgence, ILLUSTRATIF
+
+sim:
+  step_s: 0.2
+  n_shuttles: 4
+  headway_s: 300
+  laps: 10
+  lookahead_s: 30
+  rewarn_each_pass: true   # true = ré-avertir une navette à chaque passage dans une dégradation qui dure
+  brake_margin_m: 1.0      # null = ancienne courbe de freinage ; 1.0 = finir de freiner 1 m (+ un pas) avant
+  notice_source: offline   # offline = préavis calculés hors ligne (30) ; bench = mesurés sur le banc (14)
+  schedule: model          # model = p_deg et T_c ; passes = états observés aux vrais passages Berlin
+  pass_gap_cap_s: 3600     # passes : durée maximale pendant laquelle un état observé est maintenu
+  cap_lookahead_m: 150
+  max_time_s: 40000
+  use_libsumo: false     # true = plus rapide, mais libsumo peut entrer en conflit avec pyarrow (voir README)
+
+fleet:
+  relay_delay_s: 1.0     # ILLUSTRATIF
+  max_age_s: 1800
+
+herald:
+  default_rho: 0.01      # budget de risque par tour de ligne
+  guard_fraction: 0.8
+  predictive_theta: auto   # auto = θ* choisi en validation par 22
+  eps_grid_min: 0.0001
+  eps_grid_n: 60
+  eps1_free: true          # ε = 1 : aucune promesse -> v_max (false = ancien comportement)
+  monitor:
+    sprt_ratio: 5.0
+    alpha: 0.001         # SPRT : ~1 % de fausse alarme sur 300 tests (0,01 donnait ~12 %)
+    beta: 0.01
+    sprt_eps_max: 0.19      # SPRT seulement là où la loi promet vraiment (ε <= 0,99 / sprt_ratio)
+    cusum_k: 0.5            # (ancien CUSUM gaussien, plus utilisé)
+    cusum_shift_s: 1.0      # retard de chaîne à détecter (s) ; CUSUM de Bernoulli robuste
+    cusum_h: 11.5           # seuil du rapport de vraisemblance (~0,6 % de fausse alarme pour 700 alertes)
+
+policies:
+  S0_aucune_alerte: {kind: fixed, speed: v_max, sources: []}                       # sans réseau : free5GC tel quel (alerte native jamais émise)
+  S2_nef_garde:     {kind: herald, budget: optimal, sources: [reactive, guard], monitor: false}   # NEF + moniteur, sans IA
+  B0_full:         {kind: fixed, speed: v_max, sources: [reactive]}
+  B1_prudent:      {kind: fixed, speed: v0, sources: [reactive]}
+  B2_latency:      {kind: latency_rule, ref_latency_s: 0.2, sources: [reactive]}
+  B3_herald:       {kind: herald, budget: optimal, sources: [reactive, guard, predictive], monitor: false}
+  B3u_uniform:     {kind: herald, budget: uniform, sources: [reactive, guard, predictive], monitor: false}
+  B4_herald_fleet: {kind: herald, budget: optimal, sources: [reactive, guard, predictive, fleet], monitor: false}   # moniteur testé à part (rupture)
+  B5_nef_ia:        {kind: fixed, speed: v_max, sources: [reactive, predictive]}          # 3 scénarios : NEF + NWDAF (IA), même conduite que B0
+  B5g_nef_ia_garde: {kind: fixed, speed: v_max, sources: [reactive, guard, predictive]}   # idem + moniteur QoS (seuil de garde)
+  B6_herald_ia:     {kind: herald, budget: optimal, sources: [reactive, predictive], monitor: false}   # scénario 4 : NEF + IA + loi de vitesse HERALD
+  B6r_herald_sans_ia:  {kind: herald, budget: optimal, sources: [reactive], monitor: false}   # ablation : même loi, sans la NWDAF (carte de risque + alerte réactive)
+  B6u_herald_uniforme: {kind: herald, budget: uniform, sources: [reactive, predictive], monitor: false}   # ablation : même ε sur tous les tronçons (pas d'optimisation du budget)
+
+# --- Benchmark avec / sans HERALD (60_benchmark.py) ---------------------------------
+benchmark:
+  policies:              # du plus simple au plus complet
+    S0_aucune_alerte: "Sans alerte réseau (free5GC tel quel)"
+    B0_full: "NEF standard : alerte réactive, pleine vitesse"
+    B1_prudent: "Toujours prudent : v0 partout (référence de sûreté)"
+    B2_latency: "NEF standard + vitesse selon la latence (état de l'art)"
+    S2_nef_garde: "NEF + moniteur QoS (seuil de garde), sans IA"
+    B3_herald: "HERALD : NEF + moniteur + NWDAF (modèle IA)"
+    B4_herald_fleet: "HERALD complet : + préavis de flotte"
+  seeds: [1, 2, 3, 4, 5]
+
+# --- Comparaison à efficacité égale (62_iso_efficiency.py) -----------------------------
+iso:
+  seeds: [1, 2, 3, 4, 5]
+  rhos: [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 2.5, 3.0, 4.0, 5.0, 10.0, 20.0, 50.0]   # plus serré : pas de trou entre 8 et 35 %
+  latency_refs_s: [0.03, 0.05, 0.1, 0.2, 0.4, 0.8]     # règle de latence (B2), élargie vers le prudent
+  tuned: [B6_herald_ia, B6r_herald_sans_ia, B6u_herald_uniforme]   # réglés par ρ (HERALD + 2 ablations)
+  fixed: [B0_full, B1_prudent, B5_nef_ia]  # points fixes
+  herald_policy: B6_herald_ia              # politique jugée par « conclusion tient »
+  max_lap_overhead_pct: [10, 25, 50]                   # budgets : temps de tour au plus B0 + x %
+  sensitivity_budget_pct: 25                           # budget utilisé par 61_sensitivity.py
+
+sweep:
+  seeds: [1, 2, 3]
+  rhos: [0.001, 0.003, 0.01, 0.03, 0.1]
+  headways_s: [120, 300, 600, 900]
+  latency_refs_s: [0.1, 0.2, 0.4]
+  jobs: 2
+  breach:
+    at_s: 3000
+    delta_s: 2.0

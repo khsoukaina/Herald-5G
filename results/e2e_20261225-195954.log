@@ -1,0 +1,4 @@
+
+=================== 0. configuration : /home/su_khalil/herald-free5gc/config/herald.yaml (journal complet : results/e2e_20261225-195954.log) (0 min)
+   trace MANQUANTE : data/raw/trace.csv
+Mettez vos traces dans data/raw/ (traces.files, traces.columns), ou utilisez --demo.

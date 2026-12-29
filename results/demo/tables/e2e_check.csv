@@ -1,0 +1,23 @@
+étape,statut,détail
+1. traces,OK,"60 passages, 232 dégradations"
+2. comparaison des modèles,OK,"5 modèles (hgb, gbm, lightgbm, xgboost, catboost) ; retenu hgb, θ*=0.55, prévenues 57% (val) / 57% (test), inférence 9.8 ms"
+2b. égalité au critère principal,À VOIR,gbm à égalité de rappel : départagé par la PR-AUC (règle fixée avant le test) ; à dire dans le papier
+3. model.pkl chargé par le NWDAF,OK,"hgb, θ utilisé = 0.55"
+4. abonnements au vrai NEF,OK,"3 canal(aux) moniteur, canal NWDAF présent"
+5. alerte native free5GC,OK,0/123 essais avec notification native (constat attendu : 0)
+6. moniteur QoS -> NEF -> AF,OK,bench_notice.csv présent
+7. NWDAF -> NEF -> AF,MANQUE,aucune alerte NWDAF (data/bench/nwdaf.out)
+8. préavis banc : guard@0.6,OK,"10 dégradations, prévenues 100%, médiane +0.88 s, positives 60%"
+8. préavis banc : guard@0.8,OK,"10 dégradations, prévenues 100%, médiane -0.06 s, positives 30%"
+8. préavis banc : reactive_bench@1,OK,"10 dégradations, prévenues 100%, médiane -0.17 s, positives 0%"
+9. maillons mesurés (journaux),À VOIR,pas de délai NWDAF→AF : 30 utilisera les valeurs de repli
+10. préavis composé (30),OK,"prédictive@0.55 : 69 dégradations, médiane +9.0 s, délais du banc"
+11. tables de vitesse (31),OK,8 table(s)
+12. benchmark SUMO (60),OK,"7 politiques, graines 5–5"
+12b. HERALD vs S0_aucune_alerte,À VOIR,"exposition 8.48 % vs 46.40 % ; dangereuses/100 km 36.46 vs 213.82 ; tour +80.5 % ; TROP LENT : le gain vient du ralentissement, voir 62"
+12b. HERALD vs B0_full,À VOIR,"exposition 8.48 % vs 46.40 % ; dangereuses/100 km 36.46 vs 213.82 ; tour +80.5 % ; TROP LENT : le gain vient du ralentissement, voir 62"
+12b. HERALD vs B2_latency,À VOIR,"exposition 8.48 % vs 45.63 % ; dangereuses/100 km 36.46 vs 208.85 ; tour +71.7 % ; TROP LENT : le gain vient du ralentissement, voir 62"
+12c. efficacité égale (≤ B0+10 %),OK,"HERALD ρ=3 : exposition 46.9 %, tour +1.9 %"
+12c. efficacité égale (≤ B0+25 %),À VOIR,"HERALD ρ=3 : exposition 46.9 %, tour +1.9 %"
+12c. efficacité égale (≤ B0+50 %),OK,"HERALD ρ=1 : exposition 25.9 %, tour +31.8 %"
+13. figures,OK,6/6

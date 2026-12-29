@@ -1,0 +1,50 @@
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/31_speed_tables.py --config /home/su_khalil/herald-free5gc/config/sens/demo/relay_2.yaml
+          policy  v_cap_mean  v_cap_min  lap_time_free_s  planned_risk_per_lap
+S0_aucune_alerte    7.000000   7.000000       383.090579                   NaN
+    S2_nef_garde    2.019156   2.000000      1330.543511              0.000000
+         B0_full    7.000000   7.000000       383.090579                   NaN
+      B1_prudent    2.000000   2.000000      1340.817025                   NaN
+      B2_latency    6.160156   2.381568       473.020811                   NaN
+       B3_herald    3.018519   2.000000      1144.388454              0.000000
+     B3u_uniform    2.833333   2.000000      1180.102740              0.009115
+ B4_herald_fleet    3.666667   2.000000      1019.388454              0.005967
+
+(temps de tour « libre » = Σ longueur / plafond, sans dégradation ni alerte ; le vrai temps vient de 41/42)
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/40_build_sumo_line.py --config /home/su_khalil/herald-free5gc/config/sens/demo/relay_2.yaml
+Success.
+réseau SUMO : /home/su_khalil/herald-free5gc/data/demo/sens/relay_2/sumo/line.net.xml  (tour 2682 m, ligne des traces 2682 m, échelle 1.000)
+pour le voir : sumo-gui -n /home/su_khalil/herald-free5gc/data/demo/sens/relay_2/sumo/line.net.xml
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/60_benchmark.py --config /home/su_khalil/herald-free5gc/config/sens/demo/relay_2.yaml --seeds 1 2
+benchmark : 6 configurations × 2 graines = 12 simulations
+[1/12] ok S0_aucune_alerte graine 1 
+[2/12] ok S0_aucune_alerte graine 2 
+[3/12] ok B0_full graine 1 
+[4/12] ok B0_full graine 2 
+[5/12] ok B2_latency graine 1 
+[6/12] ok B2_latency graine 2 
+[7/12] ok S2_nef_garde graine 1 
+[8/12] ok S2_nef_garde graine 2 
+[9/12] ok B3_herald graine 1 
+[10/12] ok B3_herald graine 2 
+[11/12] ok B4_herald_fleet graine 1 
+[12/12] ok B4_herald_fleet graine 2 
+
+Benchmark (moyenne sur les graines) :
+          policy  exposure_pct  unsafe_per_100km  mean_lap_s  false_slowdowns_per_km  mrm_time_s
+S0_aucune_alerte         45.24            196.83      696.83                    0.00     1045.20
+         B0_full         45.24            196.83      696.83                    0.00     1045.20
+      B2_latency         44.36            192.69      741.05                    0.00     1000.70
+    S2_nef_garde          0.00              0.00     1331.20                    0.00        0.00
+       B3_herald          6.64             29.01     1314.15                    0.10      149.10
+ B4_herald_fleet         26.99            118.10      994.73                    0.39      598.70
+
+Sur le banc free5GC (rejeu des traces) :
+                 configuration         source  param  n  warned  notice_median_s  positive
+NEF + moniteur, seuil de garde          guard    0.6 10     1.0         0.879090       0.6
+NEF + moniteur, seuil de garde          guard    0.8 10     1.0        -0.061160       0.3
+  NEF + moniteur, seuil normal reactive_bench    1.0 10     1.0        -0.167099       0.0
+
+tableau : /home/su_khalil/herald-free5gc/results/demo/sens/relay_2/tables/benchmark.csv ; figure : /home/su_khalil/herald-free5gc/results/demo/sens/relay_2/figures/fig_benchmark.png ; 0 échec(s)

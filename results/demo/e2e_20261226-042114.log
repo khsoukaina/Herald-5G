@@ -1,0 +1,111 @@
+
+=================== 0. configuration : /home/su_khalil/herald-free5gc/config/demo.yaml (journal complet : results/demo/e2e_20261226-042114.log) (0 min)
+   ATTENTION : trace SYNTHÉTIQUE. Ces résultats valident la chaîne, ils ne vont pas dans le papier.
+   trace OK : data/demo/raw/demo_trace.csv
+   module OK : sklearn
+   module OK : lightgbm
+   module OK : xgboost
+   module OK : catboost
+   module OK : traci
+   module OK : sumolib
+
+=================== 3. préavis, vitesses, SUMO, benchmark, figures (0 min)
+== configuration : /home/su_khalil/herald-free5gc/config/demo.yaml
+/home/su_khalil/herald-free5gc/30_compose_notice.py:77: DtypeWarning: Columns (6: method) have mixed types. Specify dtype option on import or set low_memory=False.
+  sbi = pd.read_csv(P["sbi_pairs"]) if P["sbi_pairs"].exists() else None
+69 dégradations, 483 échantillons de préavis -> /home/su_khalil/herald-free5gc/data/demo/notice/notice_samples.parquet
+                                               median       p05  no_warning
+source     param provenance                                                
+guard      0.60  traces + banc émulé + SBI   0.860197 -0.144630    0.000000
+           0.80  traces + banc émulé + SBI  -0.148064 -0.161060    0.000000
+predictive 0.30  prédicteur + SBI           21.990560  0.995091    0.144928
+           0.50  prédicteur + SBI           12.993551  0.993346    0.275362
+           0.55  prédicteur + SBI           11.988776  0.993812    0.289855
+           0.70  prédicteur + SBI           10.989383  0.992391    0.318841
+reactive   1.00  banc émulé + SBI           -0.160319 -0.169005    0.000000
+          policy  v_cap_mean  v_cap_min  lap_time_free_s  planned_risk_per_lap
+S0_aucune_alerte    7.000000   7.000000       383.090579                   NaN
+    S2_nef_garde    2.019156   2.000000      1330.543511              0.000000
+         B0_full    7.000000   7.000000       383.090579                   NaN
+      B1_prudent    2.000000   2.000000      1340.817025                   NaN
+      B2_latency    6.160156   2.381568       473.020811                   NaN
+       B3_herald    3.018519   2.000000      1144.388454              0.000000
+     B3u_uniform    2.833333   2.000000      1180.102740              0.009115
+ B4_herald_fleet    3.666667   2.000000      1019.388454              0.005967
+
+(temps de tour « libre » = Σ longueur / plafond, sans dégradation ni alerte ; le vrai temps vient de 41/42)
+Success.
+réseau SUMO : /home/su_khalil/herald-free5gc/data/demo/sumo/line.net.xml  (tour 2682 m, ligne des traces 2682 m, échelle 1.000)
+pour le voir : sumo-gui -n /home/su_khalil/herald-free5gc/data/demo/sumo/line.net.xml
+15 simulations, 2 en parallèle
+[1/15] ok {'policy': 'B0_full', 'seed': 1, 'rho': 0.01, 'headway': 300} 
+[2/15] ok {'policy': 'B1_prudent', 'seed': 1, 'rho': 0.01, 'headway': 300} 
+[3/15] ok {'policy': 'B2_latency', 'seed': 1, 'latency_ref': 0.2, 'rho': 0.01, 'headway': 300} 
+[4/15] ok {'policy': 'B3_herald', 'seed': 1, 'rho': 0.003, 'headway': 300} 
+[5/15] ok {'policy': 'B3u_uniform', 'seed': 1, 'rho': 0.003, 'headway': 300} 
+[6/15] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 0.003, 'headway': 300} 
+[7/15] ok {'policy': 'B3_herald', 'seed': 1, 'rho': 0.03, 'headway': 300} 
+[8/15] ok {'policy': 'B3u_uniform', 'seed': 1, 'rho': 0.03, 'headway': 300} 
+[9/15] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 0.03, 'headway': 300} 
+[10/15] ok {'policy': 'B3_herald', 'seed': 1, 'rho': 0.01, 'headway': 300} 
+[11/15] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 0.01, 'headway': 300} 
+[12/15] ok {'policy': 'B3_herald', 'seed': 1, 'rho': 0.01, 'headway': 900} 
+[13/15] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 0.01, 'headway': 900} 
+[14/15] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 0.01, 'headway': 300, 'breach_at': 600, 'breach_delta': 2.0, 'monitor': 'on'} 
+[15/15] ok {'policy': 'B4_herald_fleet', 'seed': 1, 'rho': 0.01, 'headway': 300, 'breach_at': 600, 'breach_delta': 2.0, 'monitor': 'off'} 
+tableau : /home/su_khalil/herald-free5gc/results/demo/closed_loop/summary.csv (15 simulations, 0 échecs)
+benchmark : 7 configurations × 5 graines = 35 simulations
+[1/35] ok S0_aucune_alerte graine 1 
+[2/35] ok S0_aucune_alerte graine 2 
+[3/35] ok S0_aucune_alerte graine 3 
+[4/35] ok S0_aucune_alerte graine 4 
+[5/35] ok S0_aucune_alerte graine 5 
+[6/35] ok B0_full graine 1 
+[7/35] ok B0_full graine 2 
+[8/35] ok B0_full graine 3 
+[9/35] ok B0_full graine 4 
+[10/35] ok B0_full graine 5 
+[11/35] ok B1_prudent graine 1 
+[12/35] ok B1_prudent graine 2 
+[13/35] ok B1_prudent graine 3 
+[14/35] ok B1_prudent graine 4 
+[15/35] ok B1_prudent graine 5 
+[16/35] ok B2_latency graine 1 
+[17/35] ok B2_latency graine 2 
+[18/35] ok B2_latency graine 3 
+[19/35] ok B2_latency graine 4 
+[20/35] ok B2_latency graine 5 
+[21/35] ok S2_nef_garde graine 1 
+[22/35] ok S2_nef_garde graine 2 
+[23/35] ok S2_nef_garde graine 3 
+[24/35] ok S2_nef_garde graine 4 
+[25/35] ok S2_nef_garde graine 5 
+[26/35] ok B3_herald graine 1 
+[27/35] ok B3_herald graine 2 
+[28/35] ok B3_herald graine 3 
+[29/35] ok B3_herald graine 4 
+[30/35] ok B3_herald graine 5 
+[31/35] ok B4_herald_fleet graine 1 
+[32/35] ok B4_herald_fleet graine 2 
+[33/35] ok B4_herald_fleet graine 3 
+[34/35] ok B4_herald_fleet graine 4 
+[35/35] ok B4_herald_fleet graine 5 
+
+Benchmark (moyenne sur les graines) :
+          policy  exposure_pct  unsafe_per_100km  mean_lap_s  false_slowdowns_per_km  mrm_time_s
+S0_aucune_alerte         46.40            213.82      728.52                    0.00     1135.40
+         B0_full         46.40            213.82      728.52                    0.00     1135.40
+      B1_prudent          0.00              0.00     1341.30                    0.00        0.00
+      B2_latency         45.63            208.85      765.93                    0.00     1085.12
+    S2_nef_garde          0.00              0.00     1331.20                    0.00        0.00
+       B3_herald          8.48             36.46     1314.83                    0.08      188.12
+ B4_herald_fleet         16.54             73.76     1162.73                    0.59      373.04
+
+Sur le banc free5GC (rejeu des traces) :
+                   configuration         source   n  warned  param  notice_median_s  positive
+free5GC tel quel (alerte native)         native 123     0.0    NaN              NaN       NaN
+  NEF + moniteur, seuil de garde          guard  10     1.0    0.6         0.879090       0.6
+  NEF + moniteur, seuil de garde          guard  10     1.0    0.8        -0.061160       0.3
+    NEF + moniteur, seuil normal reactive_bench  10     1.0    1.0        -0.167099       0.0
+
+tableau : /home/su_khalil/herald-free5gc/results/demo/tables/benchmark.csv ; figure : /home/su_khalil/herald-free5gc/results/demo/figures/fig_benchmark.png ; 0 échec(s)

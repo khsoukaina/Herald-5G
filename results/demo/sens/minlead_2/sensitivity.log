@@ -1,0 +1,86 @@
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/22_train_predictor.py --config /home/su_khalil/herald-free5gc/config/sens/demo/minlead_2.yaml
+Choix du modèle sur les passages de validation (jamais sur le test) :
+préavis utile minimal : 2.00 s (predictor.min_lead_s = 2.0)
+   lightgbm       PR-AUC 0.614  prévenues 55% (≥ 2 s, ≤ 1 FA/km, θ=0.45)  inférence 1.24 ms
+   xgboost        PR-AUC 0.617  prévenues 52% (≥ 2 s, ≤ 1 FA/km, θ=0.45)  inférence 6.49 ms
+   catboost       PR-AUC 0.601  prévenues 50% (≥ 2 s, ≤ 1 FA/km, θ=0.5)  inférence 1.60 ms
+   hgb            PR-AUC 0.620  prévenues 57% (≥ 2 s, ≤ 1 FA/km, θ=0.55)  inférence 14.72 ms
+   gbm            PR-AUC 0.612  prévenues 57% (≥ 2 s, ≤ 1 FA/km, θ=0.55)  inférence 1.95 ms
+-> modèle retenu : hgb
+   test hgb          PR-AUC 0.595  prévenues 57%  avance médiane 13.0 s  FA 0.69/km
+   test gbm          PR-AUC 0.599  prévenues 57%  avance médiane 18.0 s  FA 0.62/km
+   test lightgbm     PR-AUC 0.592  prévenues 61%  avance médiane 12.0 s  FA 1.21/km
+   test xgboost      PR-AUC 0.593  prévenues 55%  avance médiane 15.0 s  FA 1.10/km
+   test catboost     PR-AUC 0.582  prévenues 55%  avance médiane 15.0 s  FA 0.98/km
+figure : /home/su_khalil/herald-free5gc/results/demo/sens/minlead_2/figures/fig_model_selection.png
+seuil de fonctionnement θ* = 0.55 (choisi en validation, utilisé par le NWDAF et SUMO)
+modèle hgb, AUC test = 0.7452481117287468, PR-AUC test = 0.5945017526294016
+   θ=0.3: alertes avant 86% des dégradations, préavis brut médian 22.0 s, fausses alertes 3.81 / km
+   θ=0.5: alertes avant 72% des dégradations, préavis brut médian 13.0 s, fausses alertes 1.14 / km
+   θ=0.55: alertes avant 71% des dégradations, préavis brut médian 12.0 s, fausses alertes 0.57 / km
+   θ=0.7: alertes avant 68% des dégradations, préavis brut médian 11.0 s, fausses alertes 0.17 / km
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/30_compose_notice.py --config /home/su_khalil/herald-free5gc/config/sens/demo/minlead_2.yaml
+/home/su_khalil/herald-free5gc/30_compose_notice.py:77: DtypeWarning: Columns (6: method) have mixed types. Specify dtype option on import or set low_memory=False.
+  sbi = pd.read_csv(P["sbi_pairs"]) if P["sbi_pairs"].exists() else None
+69 dégradations, 483 échantillons de préavis -> /home/su_khalil/herald-free5gc/data/demo/sens/minlead_2/notice/notice_samples.parquet
+                                               median       p05  no_warning
+source     param provenance                                                
+guard      0.60  traces + banc émulé + SBI   0.860197 -0.144630    0.000000
+           0.80  traces + banc émulé + SBI  -0.148064 -0.161060    0.000000
+predictive 0.30  prédicteur + SBI           21.990560  0.995091    0.144928
+           0.50  prédicteur + SBI           12.993551  0.993346    0.275362
+           0.55  prédicteur + SBI           11.988776  0.993812    0.289855
+           0.70  prédicteur + SBI           10.989383  0.992391    0.318841
+reactive   1.00  banc émulé + SBI           -0.160319 -0.169005    0.000000
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/31_speed_tables.py --config /home/su_khalil/herald-free5gc/config/sens/demo/minlead_2.yaml
+          policy  v_cap_mean  v_cap_min  lap_time_free_s  planned_risk_per_lap
+S0_aucune_alerte    7.000000   7.000000       383.090579                   NaN
+    S2_nef_garde    2.019156   2.000000      1330.543511              0.000000
+         B0_full    7.000000   7.000000       383.090579                   NaN
+      B1_prudent    2.000000   2.000000      1340.817025                   NaN
+      B2_latency    6.160156   2.381568       473.020811                   NaN
+       B3_herald    3.018519   2.000000      1144.388454              0.000000
+     B3u_uniform    2.833333   2.000000      1180.102740              0.009115
+ B4_herald_fleet    3.666667   2.000000      1019.388454              0.005967
+
+(temps de tour « libre » = Σ longueur / plafond, sans dégradation ni alerte ; le vrai temps vient de 41/42)
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/40_build_sumo_line.py --config /home/su_khalil/herald-free5gc/config/sens/demo/minlead_2.yaml
+Success.
+réseau SUMO : /home/su_khalil/herald-free5gc/data/demo/sens/minlead_2/sumo/line.net.xml  (tour 2682 m, ligne des traces 2682 m, échelle 1.000)
+pour le voir : sumo-gui -n /home/su_khalil/herald-free5gc/data/demo/sens/minlead_2/sumo/line.net.xml
+
+$ /home/su_khalil/herald-free5gc/.venv/bin/python /home/su_khalil/herald-free5gc/60_benchmark.py --config /home/su_khalil/herald-free5gc/config/sens/demo/minlead_2.yaml --seeds 1 2
+benchmark : 6 configurations × 2 graines = 12 simulations
+[1/12] ok S0_aucune_alerte graine 1 
+[2/12] ok S0_aucune_alerte graine 2 
+[3/12] ok B0_full graine 1 
+[4/12] ok B0_full graine 2 
+[5/12] ok B2_latency graine 1 
+[6/12] ok B2_latency graine 2 
+[7/12] ok S2_nef_garde graine 1 
+[8/12] ok S2_nef_garde graine 2 
+[9/12] ok B3_herald graine 1 
+[10/12] ok B3_herald graine 2 
+[11/12] ok B4_herald_fleet graine 1 
+[12/12] ok B4_herald_fleet graine 2 
+
+Benchmark (moyenne sur les graines) :
+          policy  exposure_pct  unsafe_per_100km  mean_lap_s  false_slowdowns_per_km  mrm_time_s
+S0_aucune_alerte         45.24            196.83      696.83                    0.00     1045.20
+         B0_full         45.24            196.83      696.83                    0.00     1045.20
+      B2_latency         44.36            192.69      741.05                    0.00     1000.70
+    S2_nef_garde          0.00              0.00     1331.20                    0.00        0.00
+       B3_herald          6.64             29.01     1314.15                    0.10      149.10
+ B4_herald_fleet         26.99            118.10      994.73                    0.39      598.70
+
+Sur le banc free5GC (rejeu des traces) :
+                 configuration         source  param  n  warned  notice_median_s  positive
+NEF + moniteur, seuil de garde          guard    0.6 10     1.0         0.879090       0.6
+NEF + moniteur, seuil de garde          guard    0.8 10     1.0        -0.061160       0.3
+  NEF + moniteur, seuil normal reactive_bench    1.0 10     1.0        -0.167099       0.0
+
+tableau : /home/su_khalil/herald-free5gc/results/demo/sens/minlead_2/tables/benchmark.csv ; figure : /home/su_khalil/herald-free5gc/results/demo/sens/minlead_2/figures/fig_benchmark.png ; 0 échec(s)
